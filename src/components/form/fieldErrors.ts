@@ -15,6 +15,9 @@ export function friendlyMessage(issue: z.core.$ZodIssue): string {
     case "too_small":
       if (issue.origin === "array") return `Add at least ${issue.minimum}`;
       if (issue.origin === "string") return "Required";
+      // An exclusive minimum (z.number().positive()) rejects the minimum itself, so
+      // "at least 0" would wrongly suggest 0 is allowed (D-006).
+      if (issue.inclusive === false) return `Must be more than ${issue.minimum}`;
       return `Must be at least ${issue.minimum}`;
     case "too_big":
       if (issue.origin === "array") return `No more than ${issue.maximum} allowed`;
