@@ -1,0 +1,35 @@
+# From the tabs: checks "Chicken Stir Fry" as TC019 saves it, in the list and on its own
+# screen (4 servings, 3 ingredients with their amounts, 2 steps). Used by TC019 and TC023.
+# Env: SHOT, the screenshot name prefix (e.g. TC019_A_2026-12-05).
+appId: host.exp.exponent
+---
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 30000
+- assertVisible: "Chicken Stir Fry"
+- takeScreenshot: ${SHOT}_01_list_row
+- tapOn: "Chicken Stir Fry"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 4"
+- assertVisible: "Ingredients: 3"
+- assertVisible: "Chicken breast"
+- assertVisible: "500 g"
+- assertVisible: "Bell pepper"
+- assertVisible: "2 pieces"
+- assertVisible: "Soy sauce"
+- assertVisible: "2 tbsp"
+- takeScreenshot: ${SHOT}_02_detail_ingredients
+- scrollUntilVisible:
+    element:
+      text: 'Stir fry everything for 10 minutes\.'
+    centerElement: true
+- assertVisible: 'Slice the chicken and peppers\.'
+- takeScreenshot: ${SHOT}_03_detail_steps
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 15000

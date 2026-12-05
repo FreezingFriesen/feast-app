@@ -1,0 +1,11 @@
+# On the recipe form: scrolls to the save button ("Save recipe" or "Save changes") and
+# presses it. The caller checks what happened.
+appId: host.exp.exponent
+---
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "submit-button"

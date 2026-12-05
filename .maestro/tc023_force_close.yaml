@@ -1,0 +1,31 @@
+# TC023: a saved recipe is still there, with all its data, after the app is force closed
+# and reopened. The force close is Maestro's stopApp (am force-stop on Expo Go), then the
+# project is opened again. Needs Chicken Stir Fry from TC019. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC023 A recipe survives a force close
+tags:
+  - tc023
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 30000
+- takeScreenshot: TC023_${DEV}_${RUN_DATE}_00_before_force_close
+
+# 1. Force close. 2. Reopen.
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+
+# Expected: the recipe is in the list with all its data.
+- runFlow:
+    file: subflows/check_chicken_stir_fry.yaml
+    env:
+      SHOT: TC023_${DEV}_${RUN_DATE}_after_reopen

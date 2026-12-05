@@ -1,0 +1,9 @@
+# From the tabs: opens the Recipes tab, presses "+ New" and waits for the empty form.
+appId: host.exp.exponent
+---
+- tapOn: ".*, Recipes"
+- tapOn: "New recipe"
+- extendedWaitUntil:
+    visible: "New Recipe"
+    timeout: 15000
+- assertVisible: "e.g. Grandma's apple pie"

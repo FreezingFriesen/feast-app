@@ -1,0 +1,89 @@
+# TC027: the serving scaler on the recipe screen, 4 to 8 servings. New recipe "Scaling
+# Test", 4 servings: All-purpose flour 2 cup, Whole raw egg 3 piece, Salt 0.5 tsp, one step
+# "Mix.". Hand worked (8 / 4 = 2): flour 4 cups, egg 6 pieces, salt 1 tsp.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC027 Scale a recipe from 4 to 8 servings
+tags:
+  - tc027
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Scaling Test
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "4"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: All-purpose flour
+      QTY: "2"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 2
+      NAME: Whole raw egg
+      QTY: "3"
+      UNIT: piece
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 3
+      NAME: Salt
+      QTY: "0.5"
+      UNIT: tsp
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Mix.
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    visible: "Scaling Test"
+    timeout: 15000
+- assertVisible: "4 servings · 3 ingredients"
+- assertNotVisible: "Save recipe"
+
+# Open it: the amounts as saved, at 4 servings.
+- tapOn: "Scaling Test"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 4"
+- assertVisible: "All-purpose flour"
+- assertVisible: "2 cups"
+- assertVisible: "Whole raw egg"
+- assertVisible: "3 pieces"
+- assertVisible: "Salt"
+- assertVisible: "0.5 tsp"
+- takeScreenshot: TC027_${DEV}_${RUN_DATE}_01_at_4_servings
+
+# + four times: 8 servings.
+- repeat:
+    times: 4
+    commands:
+      - tapOn: "Increase servings"
+- assertVisible: "Servings: 8"
+- assertVisible: "4 cups"
+- assertVisible: "6 pieces"
+- assertVisible: "1 tsp"
+- takeScreenshot: TC027_${DEV}_${RUN_DATE}_02_at_8_servings
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "Scaling Test"
+    timeout: 15000
+# View only: the saved servings are unchanged.
+- assertVisible: "4 servings · 3 ingredients"

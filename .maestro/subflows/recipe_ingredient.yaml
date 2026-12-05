@@ -1,0 +1,37 @@
+# On the recipe form: fills ingredient row N (name, quantity, one unit chip). For N above 1
+# it first presses "+ Add ingredient", so rows are filled in order 1, 2, 3 ... The unit chip
+# is the one below row N's quantity box (rows after N don't exist yet).
+# Env: N, NAME, QTY, UNIT (g, kg, ml, l, tsp, tbsp, cup, oz, lb, piece or pinch).
+appId: host.exp.exponent
+---
+- runFlow:
+    when:
+      true: ${N != 1}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: '\+ Add ingredient'
+          centerElement: true
+          timeout: 30000
+      - tapOn: '\+ Add ingredient'
+- scrollUntilVisible:
+    element:
+      text: "Ingredient ${N} name"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Ingredient ${N} name"
+- inputText: ${NAME}
+- tapOn: "Ingredient ${N} quantity"
+- inputText: ${QTY}
+- runFlow: keyboard_off.yaml
+- scrollUntilVisible:
+    element:
+      text: ${UNIT}
+      below:
+        text: "Ingredient ${N} quantity"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: ${UNIT}
+    below:
+      text: "Ingredient ${N} quantity"

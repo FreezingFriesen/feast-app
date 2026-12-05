@@ -1,0 +1,75 @@
+# TC019: a valid recipe is created and shown in the list. Starts with no recipes (the
+# case's precondition). Data from section 10.4: "Chicken Stir Fry", 4 servings, Dinner,
+# 3 ingredients, 2 steps. Also opens the recipe to check every row was saved as typed.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC019 Create a valid recipe
+tags:
+  - tc019
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 30000
+
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Chicken Stir Fry
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "4"
+- tapOn: "Dinner"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Chicken breast
+      QTY: "500"
+      UNIT: g
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 2
+      NAME: Bell pepper
+      QTY: "2"
+      UNIT: piece
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 3
+      NAME: Soy sauce
+      QTY: "2"
+      UNIT: tbsp
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Slice the chicken and peppers.
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 2
+      TEXT: Stir fry everything for 10 minutes.
+- runFlow: subflows/recipe_save.yaml
+
+# Expected: back on the list, the recipe shows "4 servings · 3 ingredients". (Text matching
+# ignores case, so "New Recipe" can't prove the form closed: the list's "+ New" button is
+# labelled "New recipe". The form's "Save recipe" button is used instead.)
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 15000
+- assertNotVisible: "Save recipe"
+- runFlow:
+    file: subflows/check_chicken_stir_fry.yaml
+    env:
+      SHOT: TC019_${DEV}_${RUN_DATE}

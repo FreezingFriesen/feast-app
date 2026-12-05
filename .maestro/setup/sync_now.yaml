@@ -1,0 +1,12 @@
+# Opens the app signed in, presses Sync now and waits for "Everything is synced." with
+# nothing waiting. Used before a verify script read (TC024 and others).
+appId: host.exp.exponent
+name: Setup Sync now and wait until synced
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: ../subflows/wait_synced.yaml

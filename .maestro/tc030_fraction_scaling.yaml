@@ -1,0 +1,60 @@
+# TC030: fractional scaling and back. New recipe "Fraction Test", 3 servings, Whole raw egg
+# 1 piece, step "Cook.". − once (2 servings): 2 / 3 = 0.666… shown as 0.67 piece. + once
+# (back to 3): exactly 1 piece. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC030 Fractional scaling and back
+tags:
+  - tc030
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Fraction Test
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "3"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Whole raw egg
+      QTY: "1"
+      UNIT: piece
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Cook.
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    visible: "Fraction Test"
+    timeout: 15000
+- assertVisible: "3 servings · 1 ingredients"
+- assertNotVisible: "Save recipe"
+- tapOn: "Fraction Test"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 3"
+- assertVisible: "1 piece"
+
+- tapOn: "Decrease servings"
+- assertVisible: "Servings: 2"
+- assertVisible: "0.67 piece"
+- takeScreenshot: TC030_${DEV}_${RUN_DATE}_01_at_2_servings
+- tapOn: "Increase servings"
+- assertVisible: "Servings: 3"
+- assertVisible: "1 piece"
+- assertNotVisible: "0.67 piece"
+- takeScreenshot: TC030_${DEV}_${RUN_DATE}_02_back_at_3_servings
+- tapOn:
+    id: "app-header-back-button"

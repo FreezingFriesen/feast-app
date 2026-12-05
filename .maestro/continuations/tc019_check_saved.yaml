@@ -1,0 +1,18 @@
+# TC019 continuation (run R13): the checks after Save, on the recipe run R12 saved. R12
+# saved the recipe but stopped on a wrong assertion of its own (incident T7), and running
+# TC019 again would make a second copy. Not part of the suite (config.yaml runs top-level
+# flows only). Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC019 checks after Save (continuation of R12)
+tags:
+  - tc019
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- assertNotVisible: "Save recipe"
+- runFlow:
+    file: ../subflows/check_chicken_stir_fry.yaml
+    env:
+      SHOT: TC019_${DEV}_${RUN_DATE}

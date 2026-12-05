@@ -1,0 +1,22 @@
+# On the recipe form: types TEXT into step box N. For N above 1 it first presses
+# "+ Add step", so steps are filled in order. Env: N, TEXT.
+appId: host.exp.exponent
+---
+- runFlow:
+    when:
+      true: ${N != 1}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: '\+ Add step'
+          centerElement: true
+          timeout: 30000
+      - tapOn: '\+ Add step'
+- scrollUntilVisible:
+    element:
+      text: "Step ${N}"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Step ${N}"
+- inputText: ${TEXT}
+- runFlow: keyboard_off.yaml

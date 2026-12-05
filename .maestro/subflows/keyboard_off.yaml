@@ -1,0 +1,14 @@
+# Closes the on-screen keyboard, but only when Gboard's keyboard is on screen. The keyboard
+# covers the bottom of the screen while the app keeps its size, so controls under it still
+# count as visible and a tap there would press a key (incident T6). hideKeyboard presses
+# Back on Android, which would leave the screen if no keyboard were open, hence the guard.
+appId: host.exp.exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: "com.google.android.inputmethod.latin:id/keyboard_holder"
+    commands:
+      - hideKeyboard
+      - assertNotVisible:
+          id: "com.google.android.inputmethod.latin:id/keyboard_holder"

@@ -1,0 +1,192 @@
+# TC022: injection strings are refused in the title and kept as plain text elsewhere.
+# A is the SQL injection string from the case, B the script tag. Each is typed as the title
+# of an otherwise valid recipe (refused: "Contains characters that are not allowed"), then
+# both go into the description, a step and the notes of "Injection Test", which saves and
+# shows them exactly as typed, as text. Then a force close and reopen: the other recipes are
+# still there. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC022 Injection strings in recipe fields
+tags:
+  - tc022
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+
+# 1a. Title A, other fields valid: refused.
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: "'; DROP TABLE recipes;--"
+- assertVisible: "'; DROP TABLE recipes;--"
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Water
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Boil.
+- runFlow: subflows/recipe_save.yaml
+- scrollUntilVisible:
+    element:
+      text: "Contains characters that are not allowed"
+      above:
+        text: "Description"
+    direction: UP
+    timeout: 30000
+- assertVisible: "'; DROP TABLE recipes;--"
+# Still on the form (the heading exists only there; Save recipe is off screen at the bottom).
+- assertVisible: "Meal types"
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_01_title_sql_refused
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "Chicken Stir Fry"
+    timeout: 15000
+- assertNotVisible: ".*DROP TABLE.*"
+
+# 1b. Title B, other fields valid: refused.
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: "<script>alert(1)</script>"
+- assertVisible: '<script>alert\(1\)</script>'
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Water
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Boil.
+- runFlow: subflows/recipe_save.yaml
+- scrollUntilVisible:
+    element:
+      text: "Contains characters that are not allowed"
+      above:
+        text: "Description"
+    direction: UP
+    timeout: 30000
+- assertVisible: '<script>alert\(1\)</script>'
+- assertVisible: "Meal types"
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_02_title_script_refused
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "Chicken Stir Fry"
+    timeout: 15000
+- assertNotVisible: ".*script.*"
+
+# 2. Both strings in the free text of a valid recipe: saved and shown as typed.
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Injection Test
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Description
+      VALUE: "'; DROP TABLE recipes;--"
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Water
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: "<script>alert(1)</script>"
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 2
+      TEXT: Boil.
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Notes
+      VALUE: "A then B: '; DROP TABLE recipes;-- <script>alert(1)</script>"
+- assertVisible: 'A then B: ''; DROP TABLE recipes;-- <script>alert\(1\)</script>'
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    visible: "Injection Test"
+    timeout: 15000
+- assertVisible: "2 servings · 1 ingredients"
+- assertNotVisible: "Save recipe"
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_03_saved_in_list
+- tapOn: "Injection Test"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "'; DROP TABLE recipes;--"
+    centerElement: true
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: '<script>alert\(1\)</script>'
+    centerElement: true
+    timeout: 30000
+- assertVisible: 'Boil\.'
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_04_detail_description_steps
+- scrollUntilVisible:
+    element:
+      text: 'A then B: ''; DROP TABLE recipes;-- <script>alert\(1\)</script>'
+    centerElement: true
+    timeout: 30000
+# Nothing ran: no dialog opened.
+- assertNotVisible:
+    id: "android:id/button1"
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_05_detail_notes
+- tapOn:
+    id: "app-header-back-button"
+
+# 3. Force close and reopen: the other recipes are unaffected.
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Injection Test"
+    timeout: 30000
+- assertVisible: "Chicken Stir Fry"
+- assertVisible: "6 servings · 3 ingredients"
+- takeScreenshot: TC022_${DEV}_${RUN_DATE}_06_list_after_restart

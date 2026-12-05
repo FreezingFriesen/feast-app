@@ -1,0 +1,15 @@
+# On the recipe form: types VALUE into the text box labelled LABEL (Title, Description,
+# Servings, Prep (min), Cook (min) or Notes). The label is match 0 and its box is match 1.
+# LABEL is a regex, so pass "Prep \(min\)" for the time boxes. Env: LABEL, VALUE.
+appId: host.exp.exponent
+---
+- scrollUntilVisible:
+    element:
+      text: ${LABEL}
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: ${LABEL}
+    index: 1
+- inputText: ${VALUE}
+- runFlow: keyboard_off.yaml

@@ -1,0 +1,109 @@
+# TC021 (revised): the 50 row limit for ingredients and steps. Rows "Row 01" to "Row 50"
+# (1 g each) and steps "Step 01" to "Step 50". Expected (A3 revision): at 50 rows the
+# "+ Add ingredient" and "+ Add step" buttons are no longer shown, so a 51st row can't be
+# added, and the recipe with 50 and 50 saves. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC021 Fifty ingredient rows and fifty steps
+tags:
+  - tc021
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Fifty Rows
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+
+# 1. Ingredient rows until 50 exist.
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 50
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - evalScript: "${output.label = (output.n < 10 ? '0' : '') + output.n}"
+      - runFlow:
+          file: subflows/recipe_ingredient.yaml
+          env:
+            N: ${String(output.n)}
+            NAME: Row ${output.label}
+            QTY: "1"
+            UNIT: g
+
+# 2. A 51st can't be added: right after row 50 comes the Steps heading, with no
+#    "+ Add ingredient" button between them.
+- scrollUntilVisible:
+    element:
+      text: "Steps"
+    centerElement: true
+    timeout: 30000
+- assertVisible: "Ingredient 50 quantity"
+- assertVisible: "Remove ingredient 50"
+- assertNotVisible: '\+ Add ingredient'
+- assertNotVisible: "Ingredient 51 name"
+- takeScreenshot: TC021_${DEV}_${RUN_DATE}_01_fifty_ingredients_no_add_button
+
+# 3. The same for steps.
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 50
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - evalScript: "${output.label = (output.n < 10 ? '0' : '') + output.n}"
+      - runFlow:
+          file: subflows/recipe_step.yaml
+          env:
+            N: ${String(output.n)}
+            TEXT: Step ${output.label}
+- scrollUntilVisible:
+    element:
+      text: "Diet tags"
+    centerElement: true
+    timeout: 30000
+- assertVisible: "Step 50"
+- assertVisible: "Remove step 50"
+- assertNotVisible: '\+ Add step'
+- assertNotVisible: "Step 51"
+- takeScreenshot: TC021_${DEV}_${RUN_DATE}_02_fifty_steps_no_add_button
+
+# 4. Save at 50 and 50.
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    visible: "2 servings · 50 ingredients"
+    timeout: 30000
+- assertNotVisible: "Save recipe"
+- assertVisible: "Fifty Rows"
+- takeScreenshot: TC021_${DEV}_${RUN_DATE}_03_saved_in_list
+
+# Extra check: the saved recipe holds all 50 rows and 50 steps.
+- tapOn: "Fifty Rows"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Ingredients: 50"
+- scrollUntilVisible:
+    element:
+      text: "Row 50"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: TC021_${DEV}_${RUN_DATE}_04_detail_row_50
+- scrollUntilVisible:
+    element:
+      text: "Step 50"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: TC021_${DEV}_${RUN_DATE}_05_detail_step_50
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "2 servings · 50 ingredients"
+    timeout: 15000

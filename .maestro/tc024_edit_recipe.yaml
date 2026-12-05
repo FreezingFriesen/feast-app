@@ -1,0 +1,72 @@
+# TC024: an edited recipe keeps its changes after a restart, and updatedAt moves later.
+# Change: servings 4 to 6, add step 3 "Serve with rice.". The updatedAt before and after
+# comes from the verify script (--recipe-title "Chicken Stir Fry"), run before this flow
+# (after setup/sync_now.yaml) and after it (this flow ends synced).
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC024 An edit survives a restart
+tags:
+  - tc024
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 30000
+
+# 1. Open the recipe's editor (the pencil). 2. Make the change and save.
+- tapOn: "Edit Chicken Stir Fry"
+- extendedWaitUntil:
+    visible: "Edit Recipe"
+    timeout: 15000
+- assertVisible: "Chicken Stir Fry"
+- tapOn:
+    text: "Servings"
+    index: 1
+- eraseText: 5
+- inputText: "6"
+- runFlow: subflows/keyboard_off.yaml
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 3
+      TEXT: Serve with rice.
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    visible: "6 servings · 3 ingredients"
+    timeout: 15000
+- assertNotVisible: "Save changes"
+- takeScreenshot: TC024_${DEV}_${RUN_DATE}_01_saved
+
+# 3. Restart the app (force close, reopen).
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "6 servings · 3 ingredients"
+    timeout: 30000
+- assertNotVisible: "4 servings · 3 ingredients"
+- tapOn: "Chicken Stir Fry"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 6"
+- takeScreenshot: TC024_${DEV}_${RUN_DATE}_02_after_restart
+- scrollUntilVisible:
+    element:
+      text: 'Serve with rice\.'
+    centerElement: true
+- assertVisible: 'Stir fry everything for 10 minutes\.'
+- takeScreenshot: TC024_${DEV}_${RUN_DATE}_03_after_restart_steps
+- tapOn:
+    id: "app-header-back-button"
+
+# Upload the edit, so the verify script can read the new updatedAt.
+- runFlow: subflows/wait_synced.yaml

@@ -1,0 +1,69 @@
+# TC028 (revised): the scaler's limits. The scaler has only − and + buttons (no text box),
+# so 0, 101 and "ABC" can't be entered. On "Scaling Test" (from TC027, 4 servings): − until
+# it stops at 1, then + until it stops at 100. Hand worked: at 1 (1 / 4) flour 0.5 cup, egg
+# 0.75 piece, salt 0.13 tsp (0.125 rounded to 2 places), − disabled. At 100 (100 / 4 = 25)
+# flour 50 cups, egg 75 pieces, salt 12.5 tsp, + disabled. A press past each limit changes
+# nothing. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC028 Scaler limits at 1 and 100 servings
+tags:
+  - tc028
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Scaling Test"
+    timeout: 30000
+- tapOn: "Scaling Test"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 4"
+
+# Down to 1: three presses, then one more that changes nothing.
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "Decrease servings"
+- assertVisible: "Servings: 1"
+- assertVisible:
+    text: "Decrease servings"
+    enabled: false
+- assertVisible:
+    text: "Increase servings"
+    enabled: true
+- tapOn: "Decrease servings"
+- assertVisible: "Servings: 1"
+- assertVisible: "0.5 cup"
+- assertVisible: "0.75 piece"
+- assertVisible: "0.13 tsp"
+- takeScreenshot: TC028_${DEV}_${RUN_DATE}_01_at_1_serving
+
+# Up to 100: 99 presses, then one more that changes nothing.
+- repeat:
+    times: 99
+    commands:
+      - tapOn: "Increase servings"
+- assertVisible: "Servings: 100"
+- assertVisible:
+    text: "Increase servings"
+    enabled: false
+- assertVisible:
+    text: "Decrease servings"
+    enabled: true
+- tapOn: "Increase servings"
+- assertVisible: "Servings: 100"
+- assertVisible: "50 cups"
+- assertVisible: "75 pieces"
+- assertVisible: "12.5 tsp"
+- takeScreenshot: TC028_${DEV}_${RUN_DATE}_02_at_100_servings
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "Scaling Test"
+    timeout: 15000
+- assertVisible: "4 servings · 3 ingredients"

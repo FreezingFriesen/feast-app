@@ -1,0 +1,88 @@
+# TC020: a recipe with invalid fields isn't saved, each field shows its own error, and the
+# banner shows. Data: title blank, servings 0, one ingredient "Flour" with quantity -1 g,
+# the one step box left empty (the form always has one step box, so "no steps" is an empty
+# step). Expected messages: title "Required", servings "Must be at least 1", quantity
+# "Must be more than 0" (D-006 fixed), step "Required", banner "Please fix the highlighted
+# fields.". Runs after TC019, so the list holds only Chicken Stir Fry.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC020 Invalid recipe fields are not saved
+tags:
+  - tc020
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "0"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Flour
+      QTY: "-1"
+      UNIT: g
+# The quantity box kept the minus sign.
+- assertVisible: "-1"
+- runFlow: subflows/recipe_save.yaml
+# After Save the form scrolls back to the focused quantity box (seen in run R14), so the
+# banner by the save button is found by scrolling down to it.
+- scrollUntilVisible:
+    element:
+      text: 'Please fix the highlighted fields\.'
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertVisible: "Save recipe"
+- takeScreenshot: TC020_${DEV}_${RUN_DATE}_01_banner
+
+# Each field's own error, from the bottom of the form up.
+- scrollUntilVisible:
+    element:
+      text: "Required"
+      below:
+        text: "Step 1"
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: TC020_${DEV}_${RUN_DATE}_02_step_required
+- scrollUntilVisible:
+    element:
+      text: "Must be more than 0"
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- assertVisible: "-1"
+- assertVisible: "Flour"
+- takeScreenshot: TC020_${DEV}_${RUN_DATE}_03_quantity_error
+- scrollUntilVisible:
+    element:
+      text: "Must be at least 1"
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Required"
+      above:
+        text: "Description"
+    direction: UP
+    timeout: 30000
+- assertVisible: "Must be at least 1"
+- takeScreenshot: TC020_${DEV}_${RUN_DATE}_04_title_and_servings_errors
+
+# Not saved: back on the list, only Chicken Stir Fry.
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "4 servings · 3 ingredients"
+    timeout: 15000
+- assertNotVisible: ".*servings · 1 ingredients"
+- assertNotVisible: "Flour"
+- takeScreenshot: TC020_${DEV}_${RUN_DATE}_05_list_unchanged
