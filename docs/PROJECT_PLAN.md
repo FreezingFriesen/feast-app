@@ -505,6 +505,19 @@ build have been installed and checked on real phones against the demo project.
   - **No bundled seed file:** a first launch that is signed out or offline has no catalog
     and behaves as before. Sign in needs a connection, so the first signed-in launch
     downloads it.
+- **Test tooling for CPRG305 Assignment 3 (test execution):** none of it ships in the app.
+  - `src/__tests__/a3/`: one Jest file per A3 unit case (TC006 to TC018) and the
+    component timing case TC083.
+  - `npm run seed:test-data` (`scripts/seedTestData.ts`): writes numbered recipes
+    (`a3_recipe_0001` …), meal plan weeks and three fixtures into one account with the
+    admin SDK. Dry run by default; `--write` needs `--expect-project`, which must match
+    the key's project, and refuses a key inside the repo. Only missing IDs are written.
+    Options are an allowlist (`src/validation/seedArgsSchema.ts`); the documents come
+    from a pure builder (`src/testing/seed/`) that validates each one like a download.
+  - `src/testing/live/liveRulesCheck.ts`: the Rules allow and deny cases, run by a person
+    against the real project as two test accounts (`A3_USER_A_*`, `A3_USER_B_*`). It
+    touches only `a3_rules_` documents and removes them.
+  - Both are proven on the emulators (`npm run test:backend`).
 - **Dev build later:** after the capstone, switch to React Native Firebase and an
   EAS development build; add payments.
 - **Demo build (N-22):** a standalone release build of the same Expo Go-compatible code
