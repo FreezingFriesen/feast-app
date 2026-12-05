@@ -163,7 +163,8 @@ async function main() {
     ? ({ ok: true, config: { projectId: process.env.GCLOUD_PROJECT ?? "demo-feast", apiKey: "demo-api-key" } } as const)
     : firebaseConfigFromEnvText(envText);
   if (!config.ok) fail(`.env.local is missing or has invalid values for: ${config.badNames.join(", ")}`);
-  console.log(`Project: ${config.config.projectId}${emulator ? " (Firebase emulators)" : ""}`);
+  // The project ID comes from .env.local, which stays out of saved output and reports.
+  console.log(emulator ? "Target: the Firebase emulators" : "Target: the Firebase project in .env.local");
 
   const userA = credentials("A3_USER_A");
   const userB = credentials("A3_USER_B");

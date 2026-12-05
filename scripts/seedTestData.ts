@@ -57,7 +57,7 @@ async function openProject(expectProject: string) {
     throw refusal(`The credential is for project ${keyProject}, not ${expectProject}. Nothing was written.`);
   }
   const app = initializeApp({ credential, projectId: expectProject });
-  return { db: getFirestore(app), auth: getAuth(app), target: `Firestore (${expectProject})` };
+  return { db: getFirestore(app), auth: getAuth(app), target: "Firestore" };
 }
 
 type Project = Awaited<ReturnType<typeof openProject>>;
