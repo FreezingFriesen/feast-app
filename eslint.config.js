@@ -64,6 +64,14 @@ module.exports = defineConfig([
     files: ["scripts/**"],
     rules: restrict(FIREBASE_SDK),
   },
+  // WebdriverIO smoke scripts (*.e2e.js) run under WebdriverIO's Mocha runner, not Jest,
+  // so they use its globals. Jest skips them (testPathIgnorePatterns in package.json).
+  {
+    files: ["**/*.e2e.js"],
+    languageOptions: {
+      globals: { describe: "readonly", it: "readonly", expect: "readonly", $: "readonly" },
+    },
+  },
   // No colour values outside the theme. Tests may use them to check the theme.
   {
     files: ["src/**/*.{ts,tsx}"],
