@@ -517,7 +517,16 @@ build have been installed and checked on real phones against the demo project.
   - `src/testing/live/liveRulesCheck.ts`: the Rules allow and deny cases, run by a person
     against the real project as two test accounts (`A3_USER_A_*`, `A3_USER_B_*`). It
     touches only `a3_rules_` documents and removes them.
-  - Both are proven on the emulators (`npm run test:backend`).
+  - `npm run verify:test-data` (`scripts/verifyTestData.ts`): read only. Prints one JSON
+    summary of an account (`--email`, `--expect-project`): per collection the total, live,
+    soft deleted, invalid (what a phone would skip) and documents with keys the Rules don't
+    allow, plus duplicate live titles and meal slots. Optional lookups: `--recipe-title`,
+    `--title-prefix`, `--notes-prefix`, `--entry <date>:<meal>`, `--username` and
+    `--ingredients-count`. `--uid-file` (outside the repo) remembers the account's user ID
+    under an email hash, so a run after the account is deleted can still check that
+    nothing is left. Never prints the email, the user ID or the project ID. Options are an
+    allowlist (`src/validation/verifyArgsSchema.ts`).
+  - All three are proven on the emulators (`npm run test:backend`).
 - **Dev build later:** after the capstone, switch to React Native Firebase and an
   EAS development build; add payments.
 - **Demo build (N-22):** a standalone release build of the same Expo Go-compatible code

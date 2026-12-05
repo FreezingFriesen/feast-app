@@ -60,6 +60,7 @@
     "test": "jest",
     "import:ingredients": "tsx scripts/importIngredients.ts",
     "seed:test-data": "tsx scripts/seedTestData.ts",
+    "verify:test-data": "tsx scripts/verifyTestData.ts",
     "test:rules": "npx firebase-tools@15 emulators:exec --only firestore --project demo-feast \"node --test firestore-tests/*.test.mjs\"",
     "test:backend": "npx firebase-tools@15 emulators:exec --only auth,firestore --project demo-feast \"jest --config jest.emulator.config.js\""
   },
