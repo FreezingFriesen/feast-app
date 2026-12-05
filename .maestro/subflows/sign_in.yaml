@@ -1,0 +1,20 @@
+# From the welcome screen: opens Log in, types the email and password, and presses Log in.
+# The caller checks the result. Env: EMAIL, PASSWORD (passed with -e by the runner).
+appId: host.exp.exponent
+---
+- tapOn:
+    id: "log-in-link"
+- extendedWaitUntil:
+    visible: 'Forgot password\?'
+    timeout: 15000
+# Index 1 is the text box; index 0 is its label above it.
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: ${PASSWORD}
+- tapOn:
+    id: "submit-button"

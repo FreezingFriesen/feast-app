@@ -1,0 +1,50 @@
+# Cold start: stops Expo Go, opens Feast from Metro (exp://127.0.0.1:8081, through adb
+# reverse), then answers Expo Go's own first-run prompts. Ends on the welcome screen, the
+# username step or the tabs.
+appId: host.exp.exponent
+---
+- stopApp: host.exp.exponent
+- openLink: exp://127.0.0.1:8081
+# A link opened while Android is still removing the stopped process can close at once and
+# leave the home screen up (seen on Dec 5, "no app thread" in logcat). While the launcher
+# is showing, open the link again, at most 3 times, letting the screen settle each time.
+- waitForAnimationToEnd:
+    timeout: 2000
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: "com.google.android.apps.nexuslauncher:id/hotseat"
+    commands:
+      - openLink: exp://127.0.0.1:8081
+      - waitForAnimationToEnd:
+          timeout: 2000
+- extendedWaitUntil:
+    visible: "Sign up with email|Recipes|Meal plan|Choose a username|This is the developer menu.*|Close app|Wait"
+    timeout: 120000
+# A slow emulator can show "<app> isn't responding". Waiting is safe for any app.
+- runFlow:
+    when:
+      visible:
+        id: "android:id/aerr_wait"
+    commands:
+      - tapOn:
+          id: "android:id/aerr_wait"
+# After clearState, Expo Go shows its developer menu once, with the floating tools
+# button switched on. Turn the button off so it can't cover the app.
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+      - scrollUntilVisible:
+          element: "Tools button"
+          direction: DOWN
+          timeout: 10000
+      - tapOn: "Tools button"
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Sign up with email|Recipes|Meal plan|Choose a username"
+    timeout: 60000
+# Expo Go's error screen means the bundle failed to load or crashed at start.
+- assertNotVisible: "There was a problem loading the project.*|Something went wrong.*"

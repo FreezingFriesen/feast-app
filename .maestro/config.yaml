@@ -1,0 +1,4 @@
+# Feast A3 Maestro suite: Android emulators running Expo Go against Metro on the laptop.
+# Only the top-level flows run; subflows/ holds shared steps. See README.md.
+flows:
+  - "*"

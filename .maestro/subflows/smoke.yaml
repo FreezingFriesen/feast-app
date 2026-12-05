@@ -1,0 +1,16 @@
+# Light smoke before a group: launch, then the expected start screen.
+# Env: START = "welcome" (signed out) or "tabs" (signed in).
+appId: host.exp.exponent
+---
+- runFlow: launch.yaml
+- runFlow:
+    when:
+      true: ${START == 'welcome'}
+    commands:
+      - assertVisible: "Sign up with email"
+- runFlow:
+    when:
+      true: ${START == 'tabs'}
+    commands:
+      - assertVisible: "Recipes"
+      - assertVisible: "Account"

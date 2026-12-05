@@ -1,0 +1,174 @@
+# TC061 (revised): sign-up field limits and duplicate usernames. Each value is tried with
+# otherwise valid fields. Rejected values never create an account. The username box stops
+# at 20 characters and the password boxes at 128, so the 21 and 129 character values are
+# checked by what the box keeps and are never submitted. Accepted values create
+# feast.a3.u1@ and u2@example.com (stand-ins for test@example.com, section 9.4).
+# Env (runner): U1_EMAIL, U1_PASSWORD (8 chars), U2_EMAIL, U2_PASSWORD (128 chars),
+# U3_EMAIL (never created), PW7, PW129. Also DEV and RUN_DATE.
+appId: host.exp.exponent
+name: TC061 Sign-up field limits and duplicate usernames
+tags:
+  - tc061
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: welcome
+
+# 1. Username "ab" (2 characters): rejected by the form.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U3_EMAIL}
+      USERNAME: ab
+      PASSWORD: ${U1_PASSWORD}
+      CONFIRM: ${U1_PASSWORD}
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: 'Use 3–20 characters: letters, numbers and underscores\.'
+    timeout: 10000
+- assertVisible: "Create account"
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_01_username_ab_rejected
+- tapOn:
+    id: "app-header-back-button"
+
+# 2. Username "ADMIN": lowercased to "admin", which the admin account holds.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U3_EMAIL}
+      USERNAME: ADMIN
+      PASSWORD: ${U1_PASSWORD}
+      CONFIRM: ${U1_PASSWORD}
+- extendedWaitUntil:
+    visible: 'That username is taken\. Try another one\.'
+    timeout: 20000
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: 'That username is taken\. Try another one\.'
+    timeout: 20000
+- assertVisible: "Create account"
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_02_username_ADMIN_rejected
+- tapOn:
+    id: "app-header-back-button"
+
+# 3. Username of 21 characters: the box keeps the first 20. Not submitted.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U3_EMAIL}
+      USERNAME: abcdefghijklmnopqrstu
+      PASSWORD: ${U1_PASSWORD}
+      CONFIRM: ${U1_PASSWORD}
+- assertVisible: "abcdefghijklmnopqrst"
+- assertNotVisible: "abcdefghijklmnopqrstu"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_03_username_21_kept_20
+- tapOn:
+    id: "app-header-back-button"
+
+# 4. Password of 7 characters: rejected by the form.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U3_EMAIL}
+      USERNAME: a3tc061x
+      PASSWORD: ${PW7}
+      CONFIRM: ${PW7}
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: 'Use at least 8 characters\.'
+    timeout: 10000
+- assertVisible: "Create account"
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_04_password_7_rejected
+- tapOn:
+    id: "app-header-back-button"
+
+# 5. Password of 129 characters: each password box keeps 128 (one • per character).
+#    Not submitted.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U3_EMAIL}
+      USERNAME: a3tc061x
+      PASSWORD: ${PW129}
+      CONFIRM: ${PW129}
+- assertVisible:
+    text: "•{128}"
+    index: 1
+- assertNotVisible: "•{129,}"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_05_password_129_kept_128
+- tapOn:
+    id: "app-header-back-button"
+
+# 6. Email "a@b": rejected by the form.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: a@b
+      USERNAME: a3tc061x
+      PASSWORD: ${U1_PASSWORD}
+      CONFIRM: ${U1_PASSWORD}
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: 'Enter a valid email address\.'
+    timeout: 10000
+- assertVisible: "Create account"
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_06_email_a_at_b_rejected
+- tapOn:
+    id: "app-header-back-button"
+
+# 7. Accepted: username "abc" (3 characters) with an 8 character password.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U1_EMAIL}
+      USERNAME: abc
+      PASSWORD: ${U1_PASSWORD}
+      CONFIRM: ${U1_PASSWORD}
+- extendedWaitUntil:
+    visible: ".*Available"
+    timeout: 20000
+- assertVisible:
+    text: "•{8}"
+    index: 0
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 60000
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_07_abc_8char_accepted
+- runFlow: subflows/wait_synced.yaml
+- runFlow: subflows/sign_out.yaml
+
+# 8. Accepted: a 20 character username with a 128 character password.
+- runFlow:
+    file: subflows/fill_sign_up.yaml
+    env:
+      EMAIL: ${U2_EMAIL}
+      USERNAME: a3_twenty_chars_user
+      PASSWORD: ${U2_PASSWORD}
+      CONFIRM: ${U2_PASSWORD}
+- assertVisible: "a3_twenty_chars_user"
+- extendedWaitUntil:
+    visible: ".*Available"
+    timeout: 20000
+- assertVisible:
+    text: "•{128}"
+    index: 0
+- tapOn:
+    id: "submit-button"
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 60000
+- takeScreenshot: TC061_${DEV}_${RUN_DATE}_08_20char_128char_accepted
+- runFlow: subflows/wait_synced.yaml
+- runFlow: subflows/sign_out.yaml

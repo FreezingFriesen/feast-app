@@ -1,0 +1,46 @@
+# TC075 (revised, section 4): a fresh install opens on the welcome screen. After sign up,
+# Recipes shows "No recipes yet" and all four tabs open. Android only.
+# Env: EMAIL, USERNAME, PASSWORD (runner), DEV (A or B), RUN_DATE (YYYY-MM-DD).
+appId: host.exp.exponent
+name: TC075 Fresh install, sign up, four tabs
+tags:
+  - tc075
+  - high
+---
+# Fresh install: clear Expo Go's data (Feast's SQLite, SecureStore and storage live in it).
+- clearState: host.exp.exponent
+- runFlow: subflows/launch.yaml
+- assertVisible: "Sign up with email"
+- assertVisible:
+    id: "log-in-link"
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC075_${DEV}_${RUN_DATE}_01_welcome
+- runFlow: subflows/sign_up.yaml
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 30000
+- assertVisible: "Recipes"
+- takeScreenshot: TC075_${DEV}_${RUN_DATE}_02_recipes_empty
+- tapOn: ".*, Meal plan"
+- extendedWaitUntil:
+    visible: "Meal Planner"
+    timeout: 15000
+- assertVisible: "BREAKFAST"
+- assertVisible: "DINNER"
+- takeScreenshot: TC075_${DEV}_${RUN_DATE}_03_meal_plan
+- tapOn: ".*, Grocery"
+- extendedWaitUntil:
+    visible: "Grocery List"
+    timeout: 15000
+- assertVisible: "No meals planned this week"
+- takeScreenshot: TC075_${DEV}_${RUN_DATE}_04_grocery
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Account Details"
+- takeScreenshot: TC075_${DEV}_${RUN_DATE}_05_account
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 15000

@@ -1,0 +1,15 @@
+# Setup, not a test case: if someone is signed in, waits for "Everything is synced." and
+# logs them out. Ends on the welcome screen.
+appId: host.exp.exponent
+name: Setup - log out whoever is signed in
+tags:
+  - setup
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    when:
+      visible: ".*, Account"
+    commands:
+      - runFlow: ../subflows/wait_synced.yaml
+      - runFlow: ../subflows/sign_out.yaml
+- assertVisible: "Sign up with email"

@@ -1,0 +1,30 @@
+# Setup, not a test case: signs up one A3 account (prompt section 9.4). If someone is
+# signed in, it syncs and logs them out first. With SIGN_OUT_AFTER "yes" it syncs and logs
+# the new account out at the end.
+# Env: EMAIL, USERNAME, PASSWORD (from the runner), SHOT (screenshot name), SIGN_OUT_AFTER.
+# No env: defaults in this header: a flow's own env block overrides the -e values (seen on
+# Dec 5), so an unset SIGN_OUT_AFTER is handled in the condition instead.
+appId: host.exp.exponent
+name: Setup - sign up an A3 account
+tags:
+  - setup
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    when:
+      visible: ".*, Account"
+    commands:
+      - runFlow: ../subflows/wait_synced.yaml
+      - runFlow: ../subflows/sign_out.yaml
+- assertVisible: "Sign up with email"
+- runFlow: ../subflows/sign_up.yaml
+- extendedWaitUntil:
+    visible: "No recipes yet"
+    timeout: 30000
+- takeScreenshot: ${SHOT}
+- runFlow:
+    when:
+      true: ${typeof SIGN_OUT_AFTER !== 'undefined' && SIGN_OUT_AFTER === 'yes'}
+    commands:
+      - runFlow: ../subflows/wait_synced.yaml
+      - runFlow: ../subflows/sign_out.yaml

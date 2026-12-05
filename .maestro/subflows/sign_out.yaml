@@ -1,0 +1,27 @@
+# Logs out from any tab: Account, Log out, then LOG OUT in the dialog. Log out wipes local
+# data (recipes, meal plans, grocery check marks), so run wait_synced.yaml first.
+appId: host.exp.exponent
+---
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Log out"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "submit-button"
+    text: "Log out"
+# Log out first tries a sync (at most 10 s), then asks.
+- extendedWaitUntil:
+    visible:
+      id: "android:id/button1"
+    timeout: 30000
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "Sign up with email"
+    timeout: 30000

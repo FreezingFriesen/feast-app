@@ -1,0 +1,24 @@
+# From the welcome screen, opens sign up and types into all four boxes without
+# submitting. Env: EMAIL, USERNAME, PASSWORD, CONFIRM.
+appId: host.exp.exponent
+---
+- tapOn: "Sign up with email"
+- extendedWaitUntil:
+    visible: "Confirm password"
+    timeout: 15000
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- tapOn:
+    text: "Username"
+    index: 1
+- inputText: ${USERNAME}
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: ${PASSWORD}
+- tapOn:
+    text: "Confirm password"
+    index: 1
+- inputText: ${CONFIRM}

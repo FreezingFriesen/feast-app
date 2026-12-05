@@ -1,0 +1,16 @@
+# Account tab, Sync now, then waits for "Everything is synced." (nothing waiting, no
+# error). That line only shows when sync is idle with 0 pending changes.
+appId: host.exp.exponent
+---
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- tapOn:
+    id: "submit-button"
+    text: "Sync now"
+- extendedWaitUntil:
+    visible: 'Everything is synced\.'
+    timeout: 120000
+- assertVisible: "Last synced .*"
+- assertNotVisible: '.*waiting to sync\.|.*couldn''t be synced|The last sync didn''t finish|Offline|Syncing…'

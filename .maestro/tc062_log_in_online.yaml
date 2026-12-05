@@ -1,0 +1,60 @@
+# TC062, online steps: a wrong password and an unregistered email get the same generic
+# message (no hint which was wrong), and valid credentials sign in. The offline step runs
+# in S6 (tc062_log_in_offline.yaml). Ends signed in as the main account, for S2.
+# Env (runner): MAIN_EMAIL, MAIN_PASSWORD. Also DEV and RUN_DATE.
+appId: host.exp.exponent
+name: TC062 Log in online (wrong, unregistered, valid)
+tags:
+  - tc062
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: welcome
+
+# 1. The main account's email with a wrong password.
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: ${MAIN_EMAIL}
+      PASSWORD: WrongPassword123
+- extendedWaitUntil:
+    visible: "That email and password don't match. Check them and try again."
+    timeout: 30000
+- assertVisible: 'Forgot password\?'
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_01_wrong_password
+- tapOn:
+    id: "app-header-back-button"
+
+# 2. An email no account uses (the CSV's value), same password box text.
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: nobody@example.com
+      PASSWORD: WrongPassword123
+- extendedWaitUntil:
+    visible: "That email and password don't match. Check them and try again."
+    timeout: 30000
+- assertVisible: 'Forgot password\?'
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_02_unregistered_email
+- tapOn:
+    id: "app-header-back-button"
+
+# 3. Valid credentials: signed in, the tabs open.
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: ${MAIN_EMAIL}
+      PASSWORD: ${MAIN_PASSWORD}
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+- assertNotVisible: "That email and password don't match.*"
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_03_valid_signed_in
