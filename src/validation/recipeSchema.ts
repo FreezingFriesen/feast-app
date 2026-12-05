@@ -14,7 +14,8 @@ import { DATES_IN_ORDER_ISSUE, datesInOrder, noDuplicates, storedRecordFields } 
 export const RECIPE_SCHEMA_VERSION = 1;
 
 // List and text limits. The Security Rules mirror the list sizes; they can't check the
-// items inside a list (see the top of firestore.rules). The SQLite repository works out
+// items inside a list (the full list of what they can't check is under "Open items" in
+// docs/PROJECT_PLAN.md). The SQLite repository works out
 // its JSON column caps from these.
 export const MAX_INGREDIENTS = 50;
 export const MAX_STEPS = 50;

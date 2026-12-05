@@ -834,8 +834,8 @@ To be planned.
   row (keys, name, quantity, unit, note, ingredientId), each step's length, `cleanText`
   on free text (NFC, control and invisible characters, trim), and the 10-entries-per-slot
   meal plan limit. A modified app could store a bad ingredient row or step, but only
-  in its own account, and every device validates downloads before using them. The
-  full list is at the top of `firestore.rules`. A Cloud Function (Blaze plan) could
+  in its own account, and every device validates downloads before using them. This
+  item is the full list (`firestore.rules` no longer repeats it). A Cloud Function (Blaze plan) could
   check them on the server later. No data model change is planned for this.
 - The recipe Rules accept an optional `allergens` list. Since #10 it holds the allergens the
   author marks (`recipeSchema`, `storedRecipeSchema`, migration 7). `source` in the data
