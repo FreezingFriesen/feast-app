@@ -527,6 +527,12 @@ build have been installed and checked on real phones against the demo project.
     nothing is left. Never prints the email, the user ID or the project ID. Options are an
     allowlist (`src/validation/verifyArgsSchema.ts`).
   - All three are proven on the emulators (`npm run test:backend`).
+  - `.maestro/`: Maestro flows (one per device case, `tcNNN_*.yaml`, plus `setup/`,
+    `subflows/` and `continuations/`) that drive the app in Expo Go on an Android
+    emulator against a Firebase project. No secrets in the files: emails and passwords
+    come in with `-e` at run time. The order, the test data and the expected results
+    worked by hand are in `.maestro/README.md`. Run by a person or a runner on the
+    emulator, not by `npm test`.
 - **Dev build later:** after the capstone, switch to React Native Firebase and an
   EAS development build; add payments.
 - **Demo build (N-22):** a standalone release build of the same Expo Go-compatible code
