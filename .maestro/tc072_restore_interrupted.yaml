@@ -1,0 +1,55 @@
+# TC072 (section 11.5): restore on a new device, interrupted. Runs on Feast_B.
+# Clears Expo Go's state (a new device: no Feast data, no session), logs in to the peak
+# account (1,003 recipes and 1,092 meal plan entries on the server, so the restore line
+# reads "… of 2095"), and once the restore has passed halfway (1,050 or more), turns
+# airplane mode on until the app shows "Offline", then off again. Expected: the restore
+# finishes ("Last synced …" and "Everything is synced."), with no "couldn't be synced" or
+# "didn't finish" message. The time runs from the Log in tap (maestro.log "Tapping on
+# element", Log in) to the end of the wait for "Last synced …" (host clock, about 1 s).
+# No Sync now anywhere: the app's own syncs (after sign in, and when the connection comes
+# back) do the work. The A to Z spot checks are in tc072_checks.yaml.
+# Env: EMAIL, PASSWORD (runner), DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC072 restore on a new device, interrupted
+tags:
+  - tc072
+  - twodevice
+---
+- clearState: host.exp.exponent
+- runFlow: subflows/launch.yaml
+- assertVisible: "Sign up with email"
+- assertNotVisible: ".*, Recipes"
+- runFlow: subflows/sign_in.yaml
+- extendedWaitUntil:
+    visible: ".*, Account"
+    timeout: 120000
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'Restoring your data… [0-9]+ of 2095'
+    timeout: 120000
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_01_restoring
+- extendedWaitUntil:
+    visible: 'Restoring your data… (10[5-9][0-9]|1[1-9][0-9][0-9]|20[0-9][0-9]) of 2095'
+    timeout: 1500000
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_02_past_halfway
+- setAirplaneMode: enabled
+# The restore downloads pages of 500 and merges each one on the phone before it asks for
+# the next, so "Offline" can wait until the current page is merged (minutes at this size).
+- extendedWaitUntil:
+    visible: "Offline"
+    timeout: 300000
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_03_offline
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Offline"
+    timeout: 90000
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_04_back_online
+- extendedWaitUntil:
+    visible: 'Last synced .*'
+    timeout: 1500000
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_05_synced
+- assertVisible: 'Everything is synced\.'
+- assertNotVisible: '.*waiting to sync\.|.*couldn''t be synced|The last sync didn''t finish|Offline|Syncing…|Restoring your data.*'

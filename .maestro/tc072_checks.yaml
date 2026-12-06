@@ -1,0 +1,62 @@
+# TC072 (section 11.5), spot checks after the restore, on Feast_B, right after
+# tc072_restore_interrupted.yaml. Sorts the Recipes tab A to Z and checks the first and the
+# last seeded titles against the hand worked order (titles are "<flavour> <dish> <NNNN>";
+# the sort ignores case and accents and compares the numbers as text, see recipeSort.ts):
+#   first:  Creamy Casserole 0088, then Creamy Casserole 0208
+#   last:   Spicy Wrap 0913, then Test Lasagna (A3 fixture)
+# The order holds only with nothing hidden, so it first checks the profile filter hides
+# nothing (the peak account's allergies were saved on Feast_A only). Each spot checked title
+# must appear once (no duplicates among the spot checks); the screenshots are checked by eye
+# for the rows around them. Ends at the bottom of the list.
+# Env: DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC072 A to Z spot checks after the restore
+tags:
+  - tc072
+  - twodevice
+---
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Filters, closed"
+    timeout: 60000
+- assertNotVisible: ".*hidden by your allergies & diets"
+- tapOn: "Filters, closed"
+- scrollUntilVisible:
+    element: "A–Z"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "A–Z"
+- assertVisible:
+    text: "A–Z"
+    selected: true
+- scrollUntilVisible:
+    element: "Filters, open"
+    direction: UP
+    timeout: 20000
+- tapOn: "Filters, open"
+- extendedWaitUntil:
+    visible: "Creamy Casserole 0088, .*"
+    timeout: 30000
+- assertVisible:
+    text: "Creamy Casserole 0208, .*"
+    below: "Creamy Casserole 0088, .*"
+- assertNotVisible:
+    text: "Creamy Casserole 0088, .*"
+    index: 1
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_06_az_first
+- scrollUntilVisible:
+    element: 'Test Lasagna \(A3 fixture\), .*'
+    direction: DOWN
+    speed: 100
+    timeout: 1200000
+- scroll
+- assertVisible:
+    text: "Spicy Wrap 0913, .*"
+    above: 'Test Lasagna \(A3 fixture\), .*'
+- assertNotVisible:
+    text: 'Test Lasagna \(A3 fixture\), .*'
+    index: 1
+- assertNotVisible:
+    text: "Spicy Wrap 0913, .*"
+    index: 1
+- takeScreenshot: TC072_${DEV}_${RUN_DATE}_07_az_last
