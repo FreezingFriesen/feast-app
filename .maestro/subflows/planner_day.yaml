@@ -1,0 +1,18 @@
+# Week view: taps the day card labelled DAY (formatDay, e.g. "Mon, Nov 30") and checks it
+# is the selected card. The week strip scrolls with the day's slots, so it first scrolls
+# up until the card is fully on screen. Env: DAY.
+appId: host.exp.exponent
+---
+- scrollUntilVisible:
+    element:
+      id: "week-strip-day-button"
+      text: ${DAY}
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "week-strip-day-button"
+    text: ${DAY}
+- assertVisible:
+    id: "week-strip-day-button"
+    text: ${DAY}
+    selected: true

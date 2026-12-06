@@ -1,0 +1,93 @@
+# TC041: editing a planned recipe updates the plan and the grocery list. Soup becomes
+# "Tomato Soup" and its Tomato sauce goes from 2 to 3 cups. Tuesday (from TC040, TC045):
+# lunch at 4 servings, dinner at 2. Worked by hand: Tomato sauce 3 + 3 x 2 / 4 = 4.5 cups.
+# Vegetable broth stays 3 cups and Salt 1.5 pinches. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC041 Editing a planned recipe updates plan and list
+tags:
+  - tc041
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Edit Soup"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- tapOn: "Edit Soup"
+- extendedWaitUntil:
+    visible: "Edit Recipe"
+    timeout: 15000
+- tapOn:
+    text: "Title"
+    index: 1
+- eraseText: 10
+- inputText: Tomato Soup
+- runFlow: subflows/keyboard_off.yaml
+- assertVisible: "Tomato Soup"
+- scrollUntilVisible:
+    element:
+      text: "Ingredient 1 quantity"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Ingredient 1 quantity"
+- eraseText: 5
+- inputText: "3"
+- runFlow: subflows/keyboard_off.yaml
+- assertVisible:
+    text: "3"
+    rightOf:
+      text: "Tomato sauce"
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    id: "submit-button"
+    text: "Save changes"
+- extendedWaitUntil:
+    notVisible: "Save changes"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Tomato Soup, 4 servings · 3 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- assertNotVisible: "Soup, 4 servings · 3 ingredients.*"
+- takeScreenshot: TC041_${DEV}_${RUN_DATE}_01_renamed_in_list
+
+# The planner shows the new title for both Tuesday meals.
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Tue, Dec 1"
+- assertVisible:
+    text: 'Tomato Soup, 4 servings\. Edit'
+    below:
+      text: "Lunch"
+- scrollUntilVisible:
+    element:
+      text: 'Tomato Soup, 2 servings\. Edit'
+      below:
+        text: "Dinner"
+    centerElement: true
+    timeout: 20000
+- assertNotVisible: 'Soup, .*\. Edit'
+- takeScreenshot: TC041_${DEV}_${RUN_DATE}_02_planner_tuesday
+
+# The grocery list for this week.
+- runFlow: subflows/grocery_open.yaml
+- extendedWaitUntil:
+    visible: "Tomato sauce, 4.5 cups"
+    timeout: 15000
+- assertVisible: "Vegetable broth, 3 cups"
+- assertVisible: "Salt, 1.5 pinches"
+- takeScreenshot: TC041_${DEV}_${RUN_DATE}_03_grocery

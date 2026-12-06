@@ -1,0 +1,17 @@
+# On the recipe form: taps the meal type chip TYPE (Breakfast, Lunch, Dinner or Snack) and
+# checks it is selected. Env: TYPE.
+appId: host.exp.exponent
+---
+- scrollUntilVisible:
+    element:
+      id: "chip-select-option-button"
+      text: ${TYPE}
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "chip-select-option-button"
+    text: ${TYPE}
+- assertVisible:
+    id: "chip-select-option-button"
+    text: ${TYPE}
+    selected: true

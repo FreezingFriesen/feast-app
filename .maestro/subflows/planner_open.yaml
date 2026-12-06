@@ -1,0 +1,19 @@
+# Opens the Meal plan tab (Week view, the planner's default) and, if the user has moved
+# away from today, taps the header's "Today" button so the strip shows this week. The
+# planner keeps its scroll position between tabs, so it first scrolls up to the week arrows.
+appId: host.exp.exponent
+---
+- tapOn: ".*, Meal plan"
+- scrollUntilVisible:
+    element:
+      text: "Next week"
+    direction: UP
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Go to today"
+    commands:
+      - tapOn: "Go to today"
+      - extendedWaitUntil:
+          notVisible: "Go to today"
+          timeout: 10000

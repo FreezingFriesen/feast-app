@@ -1,0 +1,87 @@
+# TC036 (A3 revision): the week view has Monday to Sunday in order, and each day has a
+# Breakfast, a Lunch and a Dinner slot (21 slots). This week is Mon Nov 30 to Sun Dec 6,
+# 2026 (the run date is Sat Dec 5). The main account has nothing planned yet, so every slot
+# shows "Add a meal". Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC036 Seven days with three slots each
+tags:
+  - tc036
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- assertNotVisible:
+    id: "day-slot-entry-button"
+
+# Monday to Sunday, left to right.
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Tue, Dec 1"
+    rightOf:
+      text: "Mon, Nov 30"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Wed, Dec 2"
+    rightOf:
+      text: "Tue, Dec 1"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Thu, Dec 3"
+    rightOf:
+      text: "Wed, Dec 2"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Fri, Dec 4"
+    rightOf:
+      text: "Thu, Dec 3"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Dec 5"
+    rightOf:
+      text: "Fri, Dec 4"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sun, Dec 6"
+    rightOf:
+      text: "Sat, Dec 5"
+
+# Each day: selected, its heading, and the three slots in order.
+- evalScript: "${output.days = ['Mon, Nov 30', 'Tue, Dec 1', 'Wed, Dec 2', 'Thu, Dec 3', 'Fri, Dec 4', 'Sat, Dec 5', 'Sun, Dec 6']}"
+- evalScript: ${output.i = 0}
+- repeat:
+    times: 7
+    commands:
+      - evalScript: ${output.day = output.days[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+      - runFlow:
+          file: subflows/planner_day.yaml
+          env:
+            DAY: ${output.day}
+      # The heading under the strip repeats the day (2 matches: the card and the heading).
+      - assertVisible:
+          text: ${output.day}
+          index: 1
+      - assertVisible:
+          text: "Add a recipe to Breakfast"
+          below:
+            text: "Breakfast"
+      - assertVisible:
+          text: "Add a recipe to Lunch"
+          below:
+            text: "Lunch"
+      - assertVisible:
+          text: "Add a recipe to Dinner"
+          below:
+            text: "Dinner"
+      - assertVisible:
+          text: "Lunch"
+          below:
+            text: "Add a recipe to Breakfast"
+      - assertVisible:
+          text: "Dinner"
+          below:
+            text: "Add a recipe to Lunch"
+      - takeScreenshot: "TC036_${DEV}_${RUN_DATE}_0${output.i}_${output.day.slice(0, 3)}"

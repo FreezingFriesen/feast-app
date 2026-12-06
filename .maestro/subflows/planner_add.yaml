@@ -1,0 +1,36 @@
+# Week view: adds RECIPE to the SLOT (Breakfast, Lunch or Dinner) of DAY ("Mon, Nov 30")
+# through the recipe picker, then checks the picker closed and the slot shows the meal.
+# The picker's header names the slot ("Breakfast · Mon, Nov 30"), and each recipe row is a
+# button labelled "Add <title>" (plus any allergen notes). RECIPE is a regex: escape any
+# special character. Env: DAY, SLOT, RECIPE.
+appId: host.exp.exponent
+---
+- runFlow:
+    file: planner_day.yaml
+    env:
+      DAY: ${DAY}
+- scrollUntilVisible:
+    element:
+      text: "Add a recipe to ${SLOT}"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Add a recipe to ${SLOT}"
+- extendedWaitUntil:
+    visible: "${SLOT} · ${DAY}"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: 'Add ${RECIPE}(\. .*)?'
+    centerElement: true
+    timeout: 30000
+- tapOn: 'Add ${RECIPE}(\. .*)?'
+- extendedWaitUntil:
+    notVisible: "${SLOT} · ${DAY}"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: '${RECIPE}, .*\. Edit'
+      below:
+        text: ${SLOT}
+    centerElement: true
+    timeout: 20000

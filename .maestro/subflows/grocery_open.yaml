@@ -1,0 +1,19 @@
+# Opens the Grocery tab on this week: if another week is showing, taps "Back to this week".
+# Then checks the week header says it is this week. The week selector is the list's header
+# and the list keeps its scroll position between tabs, so it first scrolls up to it.
+appId: host.exp.exponent
+---
+- tapOn: ".*, Grocery"
+- scrollUntilVisible:
+    element:
+      text: "Week of .*"
+    direction: UP
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Back to this week"
+    commands:
+      - tapOn: "Back to this week"
+- extendedWaitUntil:
+    visible: "Week of .*, this week"
+    timeout: 10000

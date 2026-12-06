@@ -1,0 +1,50 @@
+# TC040: the recipe picker groups recipes by the slot's meal type. Tuesday lunch: Soup
+# (tagged Lunch and Dinner) is under "Tagged Lunch", and Pancakes (Breakfast only) is under
+# "Other recipes". Then Soup is picked (TC045 and TC041 use it).
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC040 Picker sections by meal type
+tags:
+  - tc040
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Tue, Dec 1"
+- tapOn: "Add a recipe to Lunch"
+- extendedWaitUntil:
+    visible: "Lunch · Tue, Dec 1"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Tagged Lunch"
+    timeout: 15000
+- assertVisible:
+    text: 'Add Soup(\. .*)?'
+    below:
+      text: "Tagged Lunch"
+    above:
+      text: "Other recipes"
+- assertVisible:
+    text: 'Add Pancakes(\. .*)?'
+    below:
+      text: "Other recipes"
+- assertNotVisible:
+    text: 'Add Pancakes(\. .*)?'
+    above:
+      text: "Other recipes"
+- takeScreenshot: TC040_${DEV}_${RUN_DATE}_01_sections
+- tapOn: 'Add Soup(\. .*)?'
+- extendedWaitUntil:
+    notVisible: "Lunch · Tue, Dec 1"
+    timeout: 15000
+- assertVisible:
+    text: 'Soup, 4 servings\. Edit'
+    below:
+      text: "Lunch"
+- takeScreenshot: TC040_${DEV}_${RUN_DATE}_02_soup_at_lunch

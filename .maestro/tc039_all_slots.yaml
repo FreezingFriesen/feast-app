@@ -1,0 +1,89 @@
+# TC039: all 21 slots of this week filled. Oatmeal in all 7 breakfasts (the same recipe
+# repeated must give no error). Lunch and dinner from Pancakes, Tomato Soup, Chicken Stir
+# Fry, Scaling Test, Fraction Test and Milk Test R1. Tuesday already has Tomato Soup at
+# lunch (4 servings) and dinner (2 servings) from TC040, TC045, TC041. Plan:
+#   Mon  Pancakes / Chicken Stir Fry      Fri  Chicken Stir Fry / Scaling Test
+#   Tue  Tomato Soup / Tomato Soup        Sat  Fraction Test / Milk Test R1
+#   Wed  Scaling Test / Fraction Test     Sun  Tomato Soup / Chicken Stir Fry
+#   Thu  Milk Test R1 / Pancakes
+# A picked meal takes the recipe's own servings. Then each day is checked.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC039 All 21 slots of a week
+tags:
+  - tc039
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+
+# Breakfasts: Oatmeal x 7.
+- evalScript: "${output.days = ['Mon, Nov 30', 'Tue, Dec 1', 'Wed, Dec 2', 'Thu, Dec 3', 'Fri, Dec 4', 'Sat, Dec 5', 'Sun, Dec 6']}"
+- evalScript: ${output.i = 0}
+- repeat:
+    times: 7
+    commands:
+      - evalScript: ${output.day = output.days[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+      - runFlow:
+          file: subflows/planner_add.yaml
+          env:
+            DAY: ${output.day}
+            SLOT: Breakfast
+            RECIPE: Oatmeal
+
+# Lunches and dinners (Tuesday is already full).
+- evalScript: "${output.plan = [['Mon, Nov 30', 'Lunch', 'Pancakes'], ['Mon, Nov 30', 'Dinner', 'Chicken Stir Fry'], ['Wed, Dec 2', 'Lunch', 'Scaling Test'], ['Wed, Dec 2', 'Dinner', 'Fraction Test'], ['Thu, Dec 3', 'Lunch', 'Milk Test R1'], ['Thu, Dec 3', 'Dinner', 'Pancakes'], ['Fri, Dec 4', 'Lunch', 'Chicken Stir Fry'], ['Fri, Dec 4', 'Dinner', 'Scaling Test'], ['Sat, Dec 5', 'Lunch', 'Fraction Test'], ['Sat, Dec 5', 'Dinner', 'Milk Test R1'], ['Sun, Dec 6', 'Lunch', 'Tomato Soup'], ['Sun, Dec 6', 'Dinner', 'Chicken Stir Fry']]}"
+- evalScript: ${output.j = 0}
+- repeat:
+    times: 12
+    commands:
+      - evalScript: ${output.step = output.plan[output.j]}
+      - evalScript: ${output.j = output.j + 1}
+      - runFlow:
+          file: subflows/planner_add.yaml
+          env:
+            DAY: ${output.step[0]}
+            SLOT: ${output.step[1]}
+            RECIPE: ${output.step[2]}
+
+# Check each day: breakfast, lunch and dinner in their slots.
+- evalScript: "${output.check = [['Mon, Nov 30', 'Pancakes', 'Chicken Stir Fry'], ['Tue, Dec 1', 'Tomato Soup', 'Tomato Soup'], ['Wed, Dec 2', 'Scaling Test', 'Fraction Test'], ['Thu, Dec 3', 'Milk Test R1', 'Pancakes'], ['Fri, Dec 4', 'Chicken Stir Fry', 'Scaling Test'], ['Sat, Dec 5', 'Fraction Test', 'Milk Test R1'], ['Sun, Dec 6', 'Tomato Soup', 'Chicken Stir Fry']]}"
+- evalScript: ${output.k = 0}
+- repeat:
+    times: 7
+    commands:
+      - evalScript: ${output.row = output.check[output.k]}
+      - evalScript: ${output.k = output.k + 1}
+      - runFlow:
+          file: subflows/planner_day.yaml
+          env:
+            DAY: ${output.row[0]}
+      - scrollUntilVisible:
+          element:
+            text: "Add a recipe to Breakfast"
+          direction: UP
+          timeout: 10000
+      - assertVisible:
+          text: 'Oatmeal, 1 serving\. Edit'
+          below:
+            text: "Breakfast"
+          above:
+            text: "Lunch"
+      - assertVisible:
+          text: '${output.row[1]}, .*\. Edit'
+          below:
+            text: "Lunch"
+          above:
+            text: "Dinner"
+      - scrollUntilVisible:
+          element:
+            text: '${output.row[2]}, .*\. Edit'
+            below:
+              text: "Dinner"
+          centerElement: true
+          timeout: 20000
+      - takeScreenshot: "TC039_${DEV}_${RUN_DATE}_0${output.k}_${output.row[0].slice(0, 3)}"

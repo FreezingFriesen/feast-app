@@ -1,0 +1,158 @@
+# S4 test data on the main account (runbook section S4), each with one step "Cook.":
+#   Oatmeal   Servings 1, Breakfast: Oats 0.5 cup
+#   Pancakes  Servings 4, Breakfast: All-purpose flour 1 cup, Whole raw egg 1 piece
+#   Soup      Servings 4, Lunch and Dinner: Tomato sauce 2 cup, Vegetable broth 2 cup,
+#             Salt 1 pinch
+# Every name is an exact v6 ingredient name. Run once (there is no delete screen).
+# Env (runner): none.
+appId: host.exp.exponent
+name: Setup S4 recipes Oatmeal Pancakes Soup
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+
+# Oatmeal
+- runFlow: ../subflows/recipe_new.yaml
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Oatmeal
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "1"
+- runFlow:
+    file: ../subflows/recipe_meal_type.yaml
+    env:
+      TYPE: Breakfast
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Oats
+      QTY: "0.5"
+      UNIT: cup
+- runFlow:
+    file: ../subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Cook.
+- runFlow: ../subflows/recipe_save.yaml
+- extendedWaitUntil:
+    notVisible: "Save recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Oatmeal, 1 servings · 1 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+
+# Pancakes
+- runFlow: ../subflows/recipe_new.yaml
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Pancakes
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "4"
+- runFlow:
+    file: ../subflows/recipe_meal_type.yaml
+    env:
+      TYPE: Breakfast
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: All-purpose flour
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 2
+      NAME: Whole raw egg
+      QTY: "1"
+      UNIT: piece
+- runFlow:
+    file: ../subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Cook.
+- runFlow: ../subflows/recipe_save.yaml
+- extendedWaitUntil:
+    notVisible: "Save recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Pancakes, 4 servings · 2 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+
+# Soup
+- runFlow: ../subflows/recipe_new.yaml
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Soup
+- runFlow:
+    file: ../subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "4"
+- runFlow:
+    file: ../subflows/recipe_meal_type.yaml
+    env:
+      TYPE: Lunch
+- runFlow:
+    file: ../subflows/recipe_meal_type.yaml
+    env:
+      TYPE: Dinner
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Tomato sauce
+      QTY: "2"
+      UNIT: cup
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 2
+      NAME: Vegetable broth
+      QTY: "2"
+      UNIT: cup
+- runFlow:
+    file: ../subflows/recipe_ingredient.yaml
+    env:
+      N: 3
+      NAME: Salt
+      QTY: "1"
+      UNIT: pinch
+- runFlow:
+    file: ../subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Cook.
+- runFlow: ../subflows/recipe_save.yaml
+- extendedWaitUntil:
+    notVisible: "Save recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Soup, 4 servings · 3 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 20000

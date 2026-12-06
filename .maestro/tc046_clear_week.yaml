@@ -1,0 +1,74 @@
+# TC046 (A3 revision): a cleared week. Back to this week (Today), every meal is removed
+# with Edit meal's "Remove from plan" (no confirmation), then each day is tapped.
+# Expected: all 21 slots empty, each with Add a meal, and no old recipes left.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC046 A cleared week
+tags:
+  - tc046
+  - low
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- evalScript: "${output.days = ['Mon, Nov 30', 'Tue, Dec 1', 'Wed, Dec 2', 'Thu, Dec 3', 'Fri, Dec 4', 'Sat, Dec 5', 'Sun, Dec 6']}"
+
+# Remove every meal, day by day.
+- evalScript: ${output.i = 0}
+- repeat:
+    times: 7
+    commands:
+      - evalScript: ${output.day = output.days[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+      - runFlow:
+          file: subflows/planner_day.yaml
+          env:
+            DAY: ${output.day}
+      - repeat:
+          times: 6
+          while:
+            visible:
+              id: "day-slot-entry-button"
+          commands:
+            - tapOn:
+                id: "day-slot-entry-button"
+            - extendedWaitUntil:
+                visible: "Remove from plan"
+                timeout: 15000
+            - tapOn: "Remove from plan"
+            - extendedWaitUntil:
+                notVisible: "Remove from plan"
+                timeout: 15000
+
+# Each day: three empty slots.
+- evalScript: ${output.i = 0}
+- repeat:
+    times: 7
+    commands:
+      - evalScript: ${output.day = output.days[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+      - runFlow:
+          file: subflows/planner_day.yaml
+          env:
+            DAY: ${output.day}
+      - scrollUntilVisible:
+          element:
+            text: "Add a recipe to Dinner"
+          timeout: 10000
+      - assertNotVisible:
+          id: "day-slot-entry-button"
+      - assertVisible:
+          text: "Add a recipe to Breakfast"
+          below:
+            text: "Breakfast"
+      - assertVisible:
+          text: "Add a recipe to Lunch"
+          below:
+            text: "Lunch"
+      - assertVisible:
+          text: "Add a recipe to Dinner"
+          below:
+            text: "Dinner"
+      - takeScreenshot: "TC046_${DEV}_${RUN_DATE}_0${output.i}_${output.day.slice(0, 3)}"

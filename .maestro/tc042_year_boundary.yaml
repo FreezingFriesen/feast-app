@@ -1,0 +1,116 @@
+# TC042 (A3 revision, the clock is not changed): across the year boundary by navigation.
+# From today (Sat Dec 5, 2026), Next week 4 times selects Sat Jan 2, 2027, whose week is
+# Mon Dec 28 to Sun Jan 3. Each card's label is its weekday and date, so it checks the
+# weekday under each date. Pancakes goes in Saturday Jan 2 breakfast. Next week once (Jan 4
+# to 10, nothing planned: Add a meal in every slot), then Previous week once: Pancakes is
+# still on Jan 2. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC042 Across the year boundary
+tags:
+  - tc042
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Dec 5"
+    selected: true
+- repeat:
+    times: 4
+    commands:
+      - tapOn: "Next week"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Jan 2"
+    selected: true
+- assertVisible: "January 2027"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Mon, Dec 28"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Tue, Dec 29"
+    rightOf:
+      text: "Mon, Dec 28"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Wed, Dec 30"
+    rightOf:
+      text: "Tue, Dec 29"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Thu, Dec 31"
+    rightOf:
+      text: "Wed, Dec 30"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Fri, Jan 1"
+    rightOf:
+      text: "Thu, Dec 31"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Jan 2"
+    rightOf:
+      text: "Fri, Jan 1"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sun, Jan 3"
+    rightOf:
+      text: "Sat, Jan 2"
+- takeScreenshot: TC042_${DEV}_${RUN_DATE}_01_week_dec28_jan3
+
+# Pancakes in Saturday Jan 2 breakfast.
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: "Sat, Jan 2"
+      SLOT: Breakfast
+      RECIPE: Pancakes
+- takeScreenshot: TC042_${DEV}_${RUN_DATE}_02_pancakes_jan2
+
+# Next week: Jan 4 to 10, nothing planned.
+- scrollUntilVisible:
+    element:
+      text: "Next week"
+    direction: UP
+    timeout: 20000
+- tapOn: "Next week"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Jan 9"
+    selected: true
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Mon, Jan 4"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sun, Jan 10"
+- assertNotVisible:
+    id: "day-slot-entry-button"
+- assertVisible: "Add a recipe to Breakfast"
+- assertVisible: "Add a recipe to Lunch"
+- assertVisible: "Add a recipe to Dinner"
+- takeScreenshot: TC042_${DEV}_${RUN_DATE}_03_week_jan4_jan10_empty
+
+# Previous week: Pancakes still on Jan 2.
+- scrollUntilVisible:
+    element:
+      text: "Previous week"
+    direction: UP
+    timeout: 20000
+- tapOn: "Previous week"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Jan 2"
+    selected: true
+- assertVisible:
+    text: 'Pancakes, 4 servings\. Edit'
+    below:
+      text: "Breakfast"
+    above:
+      text: "Lunch"
+- takeScreenshot: TC042_${DEV}_${RUN_DATE}_04_back_to_jan2

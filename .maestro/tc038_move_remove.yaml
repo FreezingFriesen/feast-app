@@ -1,0 +1,80 @@
+# TC038: the Monday breakfast Oatmeal (from TC037) is moved to Wednesday breakfast with
+# Edit meal's "Move to", then removed with "Remove from plan".
+# Expected: Monday empty and Wednesday shows Oatmeal, then Wednesday empty.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC038 Move then remove a planned meal
+tags:
+  - tc038
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Mon, Nov 30"
+
+# Move: Monday breakfast to Wednesday breakfast.
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Oatmeal, 1 serving\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "Mon, Nov 30 · Breakfast"
+- tapOn:
+    id: "week-strip-day-button"
+    text: "Wed, Dec 2"
+- assertVisible: "Wed, Dec 2 · Breakfast"
+- tapOn:
+    id: "submit-button"
+    text: "Save changes"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Mon, Nov 30"
+- assertNotVisible:
+    id: "day-slot-entry-button"
+- assertVisible: "Add a recipe to Breakfast"
+- takeScreenshot: TC038_${DEV}_${RUN_DATE}_01_monday_empty
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Wed, Dec 2"
+- assertVisible:
+    text: 'Oatmeal, 1 serving\. Edit'
+    below:
+      text: "Breakfast"
+- assertVisible:
+    text: "Lunch"
+    below:
+      text: 'Oatmeal, 1 serving\. Edit'
+- takeScreenshot: TC038_${DEV}_${RUN_DATE}_02_wednesday_oatmeal
+
+# Remove from plan.
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Oatmeal, 1 serving\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "Wed, Dec 2 · Breakfast"
+- tapOn: "Remove from plan"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Wed, Dec 2"
+- assertNotVisible:
+    id: "day-slot-entry-button"
+- assertVisible: "Add a recipe to Breakfast"
+- takeScreenshot: TC038_${DEV}_${RUN_DATE}_03_wednesday_empty

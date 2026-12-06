@@ -1,0 +1,45 @@
+# TC037: Oatmeal in Monday's breakfast survives a force close, then syncs. The runner
+# then reads the server copy with the verify script (--entry 2026-11-30:breakfast
+# --recipe-title Oatmeal): one live entry whose recipeId is Oatmeal's document ID, servings
+# 1, and only the meal plan keys (no title or ingredients). Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC037 Planned meal survives a restart
+tags:
+  - tc037
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Nov 30"
+      SLOT: Breakfast
+      RECIPE: Oatmeal
+- assertVisible: 'Oatmeal, 1 serving\. Edit'
+- takeScreenshot: TC037_${DEV}_${RUN_DATE}_01_added
+
+# Force close and reopen.
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Mon, Nov 30"
+- assertVisible:
+    text: 'Oatmeal, 1 serving\. Edit'
+    below:
+      text: "Breakfast"
+- assertVisible:
+    text: "Lunch"
+    below:
+      text: 'Oatmeal, 1 serving\. Edit'
+- takeScreenshot: TC037_${DEV}_${RUN_DATE}_02_after_restart
+- runFlow: subflows/wait_synced.yaml
