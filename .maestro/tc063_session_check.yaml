@@ -1,0 +1,51 @@
+# TC063 on Feast_B: a cold start (Expo Go stopped, then opened from Metro), then the result
+# of the 30 day session check. The runner sets the device clock with adb before this flow
+# (day 0, 29 or 31 after the logged sign in). This flow makes no edits, never presses Sync
+# now and never signs in, so nothing is written while the clock is moved.
+# EXPECT "signed_in": the tabs open. The Account page's sync card is captured as it is
+# (screenshot _account), then Account Details shows "Signed in until UNTIL".
+# EXPECT "signed_out": the welcome screen with the expiry notice
+# ("It's been 30 days since you logged in, so you were signed out. Please log in again.")
+# and no tabs.
+# Env (runner, all required): EXPECT, UNTIL, STEP, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC063 Session check after a cold start
+tags:
+  - tc063
+  - high
+---
+- runFlow: subflows/launch.yaml
+- runFlow:
+    when:
+      true: ${EXPECT == 'signed_in'}
+    commands:
+      - assertVisible: ".*, Recipes"
+      - assertVisible: ".*, Account"
+      - assertNotVisible: "Sign up with email"
+      - tapOn: ".*, Account"
+      - extendedWaitUntil:
+          visible: "My Account"
+          timeout: 15000
+      - takeScreenshot: TC063_${DEV}_${RUN_DATE}_${STEP}_account
+      - scrollUntilVisible:
+          element:
+            text: "Account Details"
+          direction: UP
+          timeout: 15000
+      - tapOn: "Account Details"
+      - scrollUntilVisible:
+          element:
+            text: "Signed in until ${UNTIL}"
+          timeout: 20000
+      - takeScreenshot: TC063_${DEV}_${RUN_DATE}_${STEP}_signed_in_until
+- runFlow:
+    when:
+      true: ${EXPECT == 'signed_out'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Sign up with email"
+          timeout: 30000
+      - assertVisible: "It's been 30 days since you logged in, so you were signed out\\. Please log in again\\."
+      - assertNotVisible: ".*, Recipes"
+      - assertNotVisible: ".*, Account"
+      - takeScreenshot: TC063_${DEV}_${RUN_DATE}_${STEP}_signed_out

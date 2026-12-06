@@ -82,7 +82,7 @@ the groups that share the main account run without logging out.
 | S6 Offline | main | `tc031`, `tc043`, `tc054`, `tc070_kill_prepare` and `tc070_kill_check`, `setup/s6_toggle_recipe`, `tc071`, `tc062_log_in_offline` |
 | S7 Display | typical | `setup/sign_out_current` (main), `setup/sign_up_account` (typical), the seed script (runner), `setup/sync_now`, `tc026`, `tc029`, `tc032` |
 | S8 Delete | throwaway | `setup/sign_up_account` (throwaway, username a3delete), `setup/s8_delete_recipes`, the verify script with `--uid-file` (runner), `tc065`, the verify script again |
-| S9 Two devices | main, on both emulators | `tc075_fresh_install_smoke` on B, `setup/sign_in_account` on A and on B, then TC068 and TC069 in the order under "S9" below, with the verify script before and after each |
+| S9 Two devices | main, on both emulators | `tc075_fresh_install_smoke` on B, `setup/sign_in_account` on A and on B, then TC068 and TC069 in the order under "S9" below, with the verify script before and after each, then TC063 on B |
 
 S1 to S8 run on Feast_A. S9 adds Feast_B and switches between the two with `--device`.
 
@@ -237,6 +237,18 @@ Both emulators are signed in to main and show "Everything is synced." before eac
   6. `tc069_check_meal` on A (EXPECT absent, SYNC yes).
   7. The verify script with `--entry <date>:dinner`: no live entry, and the Tomato Soup
      entry is deleted with A's removal time and 4 servings.
+- TC063, the 30 day session, on B. The runner moves the clock with adb (root,
+  `auto_time 0`, airplane mode on while it moves, Expo Go stopped, `date -s`), and
+  `tc063_session_check` only does a cold start and reads the result: it makes no edits,
+  never presses Sync now and never signs in.
+  1. `setup/sync_now` first: "Everything is synced." with nothing waiting.
+  2. Day 0, 29 and 31 after the last sign in: EXPECT `signed_in` with UNTIL (the "Signed in
+     until" date on Account Details, sign in date plus 30 days), then `signed_out` (the
+     welcome screen with "It's been 30 days since you logged in, so you were signed out.
+     Please log in again.").
+  3. The clock back to the host's time, `auto_time 1`, then `setup/sign_in_account`.
+  Send adb commands that hold spaces from Git Bash: Windows PowerShell 5.1 drops the inner
+  quotes, and toybox `date` then reads a time as a clock to set.
 
 ## Writing flows
 - Text selectors are regular expressions that must match the whole text, ignoring case.
