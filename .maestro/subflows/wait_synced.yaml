@@ -1,11 +1,18 @@
 # Account tab, Sync now, then waits for "Everything is synced." (nothing waiting, no
 # error). That line only shows when sync is idle with 0 pending changes.
+# A sync can already be running (the app syncs at start, so after a cold start with new
+# server data the button reads "Syncing…"), so it first waits for the idle "Sync now".
 appId: host.exp.exponent
 ---
 - tapOn: ".*, Account"
 - extendedWaitUntil:
     visible: "My Account"
     timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "submit-button"
+      text: "Sync now"
+    timeout: 180000
 - tapOn:
     id: "submit-button"
     text: "Sync now"
