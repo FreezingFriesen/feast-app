@@ -1,0 +1,28 @@
+# TC070 step 3, part 2 (section 11.4, D-011 retest), on Feast_B after the runner pressed
+# "Save recipe" on the full disk (tooling/tc070_tap_full.sh) and then deleted the fill files.
+# The form must still be open, with the save error above the button, and pressing Save again
+# now that there is space must save the recipe: the form closes and the Recipes list shows
+# ${TITLE} with 2 servings and 1 ingredient. Part 3 is tc070_storage_check.yaml.
+# Env (runner): TITLE, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC070 Full storage, save again
+tags:
+  - tc070
+---
+- assertVisible: "New Recipe"
+- assertVisible: "Couldn't save this recipe\\. Check that your phone has free space, then try again\\."
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Save recipe"
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_03a_error_kept
+- tapOn:
+    id: "submit-button"
+    text: "Save recipe"
+- extendedWaitUntil:
+    visible: "Filters.*"
+    timeout: 30000
+- assertVisible: "${TITLE}, 2 servings · 1 ingredients.*"
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_03b_saved_again

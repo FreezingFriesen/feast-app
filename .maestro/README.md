@@ -67,6 +67,13 @@ For evidence, add `--format JUNIT --output <run>/report.xml --test-output-dir <r
 --debug-output <run>/debug --flatten-debug-output`. Screenshots land in
 `<run>/debug/<flow name>/takeScreenshot/`.
 
+After a change to app code, restarting Metro isn't enough. Expo Go, opened with
+`exp://127.0.0.1:8081` in production mode (`--no-dev`), can start from the bundle it
+stored earlier (`files/.expo-internal/bundle` in its private folder) without asking Metro.
+Before a run that should test the change: stop Expo Go, delete that one file (as root on
+the emulator), cold start, and check both that Metro logs a new "Bundled" line and that
+the new stored bundle contains a string from the change.
+
 ## Order and state
 The flows build on each other's data, so run the groups in this order.
 Log out removes the phone's recipes, meal plans, grocery check marks and added items, so
@@ -249,6 +256,22 @@ Both emulators are signed in to main and show "Everything is synced." before eac
   3. The clock back to the host's time, `auto_time 1`, then `setup/sign_in_account`.
   Send adb commands that hold spaces from Git Bash: Windows PowerShell 5.1 drops the inner
   quotes, and toybox `date` then reads a time as a clock to set.
+- TC072, restore on a new device, interrupted, on B with the peak account (1,003 recipes,
+  1,092 meal plan entries): `tc072_restore_interrupted` (clears Expo Go, logs in, airplane
+  mode on and off once the restore passes halfway), then `tc072_checks` (A to Z: first
+  Creamy Casserole 0088, last Test Lasagna (A3 fixture)). The runner compares the phone's
+  counts with the verify script's.
+- TC070 step 3, full storage, on B with main (TITLE is the new recipe's title):
+  1. `tc070_storage_prepare` (airplane mode on), then `tc070_storage_form` (fills the form,
+     stops before Save).
+  2. The runner fills the disk with files in `/data/local/tmp` and presses Save with one
+     `adb shell input tap`, sent only while Expo Go has focus (Maestro can't start on a
+     full disk, and a system "keeps stopping" dialog would take the tap).
+  3. EXPECT "Couldn't save this recipe. Check that your phone has free space, then try
+     again." by the button, and the form kept.
+  4. The runner deletes the files, then `tc070_storage_retry` (Save again saves) and
+     `tc070_storage_check` (cold start, whole list, back online, synced). The verify
+     script then shows one new recipe, created at the second press.
 
 ## Writing flows
 - Text selectors are regular expressions that must match the whole text, ignoring case.

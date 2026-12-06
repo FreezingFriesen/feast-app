@@ -1,14 +1,16 @@
 # TC070 step 3, part 1 (section 11.4), on Feast_B, signed in to main, airplane mode on
 # (tc070_storage_prepare.yaml). Fills the new recipe form while the disk still has space:
-# Title "Full Storage Test", Servings 2, Water 1 cup, step "Boil.", then scrolls to
+# Title ${TITLE} ("Full Storage Test" in R111, "Full Storage Retest" in the D-011 retest),
+# Servings 2, Water 1 cup, step "Boil.", then scrolls to
 # "Save recipe" (enabled) and stops without pressing it. Maestro can't run on a full disk
 # (it installs its driver app at the start of every run, and Android refuses installs then,
 # T25), so the runner then reads the button's position from the hierarchy, fills the disk,
 # and presses Save with one adb input tap, as step 1 did for the kill. The screen after the
-# tap is recorded with screencap and the app's log lines. Part 2 is
-# tc070_storage_check.yaml, after the runner deletes the fill files.
+# tap is recorded with screencap and the app's log lines. After the runner deletes the fill
+# files: tc070_storage_retry.yaml (the error is still shown, Save again saves), then
+# tc070_storage_check.yaml.
 # Expected: a clear error and no data loss.
-# Env (runner): DEV, RUN_DATE.
+# Env (runner): TITLE, DEV, RUN_DATE.
 appId: host.exp.exponent
 name: TC070 Full storage, form
 tags:
@@ -20,7 +22,7 @@ tags:
     file: subflows/recipe_field.yaml
     env:
       LABEL: Title
-      VALUE: Full Storage Test
+      VALUE: ${TITLE}
 - runFlow:
     file: subflows/recipe_field.yaml
     env:

@@ -1,10 +1,11 @@
-# TC070 step 3, part 2 (section 11.4), on Feast_B after the runner has deleted the fill file
-# and checked the free space is back. Cold start, then the recipe list: main's recipes are
-# still there (the oldest, Chicken Stir Fry, is found by scrolling down), and "Full Storage
-# Test" is either complete (2 servings, 1 ingredient) or absent, never half a record. Then
+# TC070 step 3, last part (section 11.4), on Feast_B after the runner has deleted the fill
+# files and checked the free space is back (and after tc070_storage_retry.yaml when the app
+# showed the save error). Cold start, then the recipe list: main's recipes are
+# still there (the oldest, Chicken Stir Fry, is found by scrolling down), and the new recipe
+# (${TITLE}) is either complete (2 servings, 1 ingredient) or absent, never half a record. Then
 # airplane mode off, Sync now and "Everything is synced." (the runner's verify script then
 # compares the server's counts with the ones read before step 3).
-# Env (runner): DEV, RUN_DATE.
+# Env (runner): TITLE (the form's title), DEV, RUN_DATE.
 appId: host.exp.exponent
 name: TC070 Full storage, check
 tags:
@@ -21,9 +22,9 @@ tags:
 - takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_04_list_after
 - runFlow:
     when:
-      visible: "Full Storage Test.*"
+      visible: "${TITLE}.*"
     commands:
-      - assertVisible: "Full Storage Test, 2 servings · 1 ingredients.*"
+      - assertVisible: "${TITLE}, 2 servings · 1 ingredients.*"
 - scrollUntilVisible:
     element: "Chicken Stir Fry, .*"
     direction: DOWN
