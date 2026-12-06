@@ -5,8 +5,10 @@ import {
   emptyRecipeForm,
   inputMaxLength,
   isRecipeFormChanged,
+  RECIPE_CREATE_FAILED_MESSAGE,
   RECIPE_NOT_FOUND_MESSAGE,
   recipeUpdateFailure,
+  submitNewRecipe,
   toRecipeForm,
   toRecipeInput,
   type IngredientFormRow,
@@ -315,6 +317,42 @@ describe("recipeUpdateFailure", () => {
     expect(recipeUpdateFailure({ ok: false, reason: "not_found" })).toEqual({
       ok: false,
       message: RECIPE_NOT_FOUND_MESSAGE,
+    });
+  });
+});
+
+// D-011: on a phone whose storage is full, the database write throws. The New Recipe
+// screen must show a message by the save button, not leave an error nothing catches.
+describe("submitNewRecipe (D-011)", () => {
+  const data = (() => {
+    const parsed = recipeSchema.safeParse(toRecipeInput(toRecipeForm(full)));
+    if (!parsed.success) throw new Error("Expected the full recipe to be valid");
+    return parsed.data;
+  })();
+
+  it("reports a saved recipe", async () => {
+    const saved = { ...data, id: "saved_recipe", createdAt: 1, updatedAt: 1, schemaVersion: 1 };
+    const recipes = { create: jest.fn(async () => ({ ok: true as const, recipe: saved })) };
+    await expect(submitNewRecipe(recipes, data)).resolves.toEqual({ ok: true });
+    expect(recipes.create).toHaveBeenCalledWith(data);
+  });
+
+  it("shows the repository's validation errors under the fields", async () => {
+    const invalid = recipeSchema.safeParse({});
+    if (invalid.success) throw new Error("Expected the empty recipe to be invalid");
+    const recipes = { create: async () => ({ ok: false as const, error: invalid.error }) };
+    await expect(submitNewRecipe(recipes, data)).resolves.toEqual({ ok: false, error: invalid.error });
+  });
+
+  it("turns a failed write (storage full) into a message, never an uncaught error", async () => {
+    const recipes = {
+      create: async (): Promise<never> => {
+        throw new Error("database or disk is full");
+      },
+    };
+    await expect(submitNewRecipe(recipes, data)).resolves.toEqual({
+      ok: false,
+      message: RECIPE_CREATE_FAILED_MESSAGE,
     });
   });
 });

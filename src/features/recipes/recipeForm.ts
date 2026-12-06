@@ -1,4 +1,4 @@
-import type { RecipeData, RecipeUpdateResult } from "@/repositories/RecipeRepository";
+import type { CreateRecipeResult, RecipeData, RecipeRepository, RecipeUpdateResult } from "@/repositories/RecipeRepository";
 import { cleanText } from "@/validation/clean";
 import type { ALLERGENS, DIET_TAGS, MEAL_TYPES, UNITS } from "@/validation/recipeSchema";
 import type { z } from "zod";
@@ -212,6 +212,24 @@ export type RecipeFormSubmitResult =
 
 export const RECIPE_NOT_FOUND_MESSAGE = "This recipe is no longer available, so your changes weren't saved.";
 export const RECIPE_SAVE_FAILED_MESSAGE = "Couldn't save your changes. Please try again.";
+export const RECIPE_CREATE_FAILED_MESSAGE = "Couldn't save this recipe. Check that your phone has free space, then try again.";
+
+// Saves a new recipe for the New Recipe screen and says what the form should show (D-011).
+// invalid: the repository's own check failed, so the errors go under the fields. A write
+// that fails (e.g. the phone's storage is full) becomes one message by the save button,
+// never an error nothing catches. The error itself is never shown or logged.
+export async function submitNewRecipe(
+  recipes: Pick<RecipeRepository, "create">,
+  data: RecipeData,
+): Promise<RecipeFormSubmitResult> {
+  let result: CreateRecipeResult;
+  try {
+    result = await recipes.create(data);
+  } catch {
+    return { ok: false, message: RECIPE_CREATE_FAILED_MESSAGE };
+  }
+  return result.ok ? { ok: true } : { ok: false, error: result.error };
+}
 
 // What the form shows when an edit isn't saved. invalid: the repository's own check
 // failed, so the errors go under the fields. not_found: the recipe was deleted (here or
