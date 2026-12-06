@@ -1,0 +1,64 @@
+# TC080: restore time on a phone with no local data (peak account: 1,003 recipes and 1,092
+# meal plan entries on the server). Starts signed in to that account. Syncs, then logs out,
+# which wipes the phone's recipes, meal plans, grocery marks and sync record
+# (accountDecisions.ts; the shared ingredient copy stays), then logs in again.
+# The time runs from the Log in tap (maestro.log "Tapping on element" for submit-button) to
+# the end of the wait for "Last synced …" on the Account page: host clock times from the
+# Maestro log, about 1 s precision (prompt section 12). There is no Sync now after log in,
+# so the app's own sync after sign in does the restore.
+# Why "Last synced" and not only "Everything is synced.": right after log in the status is
+# idle with no last sync, which shows "Not synced yet" over "Everything is synced." before
+# the restore starts (syncMessages.ts). "Last synced …" only appears when a run finishes,
+# and the wipe cleared the last sync time.
+# No restart first: the app is already open on the tabs (asserted). A restart starts the
+# app's own sync, and at this data size that run takes minutes (every sync downloads again
+# what changed in the hour before the newest server copy, and the seed wrote it all in one
+# hour), so the flow first waits up to 25 minutes for an idle "Sync now", then checks that
+# nothing is waiting.
+# Env: EMAIL, PASSWORD (runner), DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC080 restore time on a phone with no local data
+tags:
+  - tc080
+  - perf
+---
+- assertVisible: ".*, Recipes"
+- assertVisible: ".*, Account"
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "submit-button"
+      text: "Sync now"
+    timeout: 1500000
+# Nothing waiting before the wipe. No extra Sync now: it would download all 2,095 documents
+# again (see above), and Log out runs its own short sync before it asks.
+- assertVisible: "Last synced .*"
+- assertVisible: 'Everything is synced\.'
+- runFlow: subflows/sign_out.yaml
+# Log in on a fresh app run, as on a new phone. Logging in again on the same run after Log
+# out can leave the Log in screen up with the account signed in (defect D-010: R72, R96,
+# R100b), which would hide the Account page the clock stops on.
+- runFlow: subflows/launch.yaml
+- assertVisible: "Sign up with email"
+- runFlow: subflows/sign_in.yaml
+- extendedWaitUntil:
+    visible: ".*, Account"
+    timeout: 90000
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'Restoring your data… .*'
+    timeout: 60000
+    optional: true
+- takeScreenshot: TC080_${DEV}_${RUN_DATE}_01_restoring
+- extendedWaitUntil:
+    visible: 'Last synced .*'
+    timeout: 1500000
+- takeScreenshot: TC080_${DEV}_${RUN_DATE}_02_synced
+- assertVisible: 'Everything is synced\.'
+- assertNotVisible: '.*waiting to sync\.|.*couldn''t be synced|The last sync didn''t finish|Offline|Syncing…|Restoring your data.*'
