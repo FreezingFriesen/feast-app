@@ -1,0 +1,19 @@
+# D-010 diagnostic, not a test case: after a log in left the Log in screen up (D-010), a
+# cold start must open the tabs if the account really is signed in (the workaround in
+# D-010). Screenshot only on the Recipes tab, which shows no email address.
+# Env (runner): DEV, RUN_DATE, SHOT (screenshot name).
+appId: host.exp.exponent
+name: D-010 reopen check
+tags:
+  - diagnostic
+---
+- runFlow: ../subflows/launch.yaml
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+- assertVisible: ".*, Account"
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "No recipes yet|Filters.*"
+    timeout: 30000
+- takeScreenshot: ${SHOT}

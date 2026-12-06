@@ -1,0 +1,35 @@
+# TC064 step 1 (section 13.1): from the welcome screen, Log in, "Forgot password?", the
+# reset account's email, "Send reset link". Expected: the neutral message
+# "If an account exists for that email, we've sent it a link to reset your password. Check
+# your inbox." and "Back to log in". The tester then opens the email and sets the new
+# password (steps 2 and 4 are theirs). No screenshot anywhere in this flow: the reset
+# account's email is the tester's real inbox, and the email box shows it.
+# Env (runner): EMAIL.
+appId: host.exp.exponent
+name: TC064 Request a password reset
+tags:
+  - tc064
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: welcome
+- tapOn:
+    id: "log-in-link"
+- extendedWaitUntil:
+    visible: 'Forgot password\?'
+    timeout: 15000
+- tapOn: 'Forgot password\?'
+- extendedWaitUntil:
+    visible: "Send reset link"
+    timeout: 15000
+# Index 1 is the text box; index 0 is its label above it.
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${EMAIL}
+- tapOn: "Send reset link"
+- extendedWaitUntil:
+    visible: 'If an account exists for that email, we.ve sent it a link to reset your password\. Check your inbox\.'
+    timeout: 30000
+- assertVisible: "Back to log in"

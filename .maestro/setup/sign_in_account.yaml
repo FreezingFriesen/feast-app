@@ -15,7 +15,8 @@ tags:
       - runFlow: ../subflows/wait_synced.yaml
       - runFlow: ../subflows/sign_out.yaml
       # Log in on a fresh app run: logging in again on the same run after Log out can
-      # leave the Log in screen up with the account signed in (defect D-010).
+      # leave the Log in screen up with the account signed in (defect D-010). A fresh
+      # run lowers the chance but doesn't remove it (seen in R126): see d010_reopen_check.
       - runFlow: ../subflows/launch.yaml
 - assertVisible: "Sign up with email"
 - runFlow: ../subflows/sign_in.yaml

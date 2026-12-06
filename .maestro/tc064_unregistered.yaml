@@ -1,0 +1,33 @@
+# TC064 step 5 (section 13.1): a password reset for an email with no account gets the same
+# neutral message as a registered one, so the screen never says whether an account exists.
+# Starts signed out (welcome screen). The email is nobody@example.com, the same unregistered
+# address TC062 uses.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC064 Reset for an unregistered email
+tags:
+  - tc064
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: welcome
+- tapOn:
+    id: "log-in-link"
+- extendedWaitUntil:
+    visible: 'Forgot password\?'
+    timeout: 15000
+- tapOn: 'Forgot password\?'
+- extendedWaitUntil:
+    visible: "Send reset link"
+    timeout: 15000
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: nobody@example.com
+- tapOn: "Send reset link"
+- extendedWaitUntil:
+    visible: 'If an account exists for that email, we.ve sent it a link to reset your password\. Check your inbox\.'
+    timeout: 30000
+- assertVisible: "Back to log in"
+- takeScreenshot: TC064_${DEV}_${RUN_DATE}_unregistered_same_message

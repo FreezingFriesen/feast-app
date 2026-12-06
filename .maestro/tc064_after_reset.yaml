@@ -1,0 +1,36 @@
+# TC064 step 3 (section 13.1), after the tester has set the new password from the email
+# link: the old password no longer logs in (the same generic message as any wrong
+# password), and the new one does. Ends signed in to the reset account. Screenshots only
+# after the email box is gone (the tabs), since the email is the tester's real inbox.
+# Env (runner): EMAIL, OLD_PASSWORD, NEW_PASSWORD. Also DEV and RUN_DATE.
+appId: host.exp.exponent
+name: TC064 Old password fails, new password works
+tags:
+  - tc064
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: welcome
+# 1. The old password.
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: ${EMAIL}
+      PASSWORD: ${OLD_PASSWORD}
+- extendedWaitUntil:
+    visible: "That email and password don't match. Check them and try again."
+    timeout: 30000
+- assertNotVisible: ".*, Recipes"
+# 2. The new password, on a fresh app run (the welcome screen again).
+- runFlow: subflows/launch.yaml
+- assertVisible: "Sign up with email"
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: ${EMAIL}
+      PASSWORD: ${NEW_PASSWORD}
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+- takeScreenshot: TC064_${DEV}_${RUN_DATE}_new_password_signed_in
