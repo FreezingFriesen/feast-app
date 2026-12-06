@@ -1,0 +1,52 @@
+# TC070 step 3, part 1 (section 11.4), on Feast_B, signed in to main, airplane mode on
+# (tc070_storage_prepare.yaml). Fills the new recipe form while the disk still has space:
+# Title "Full Storage Test", Servings 2, Water 1 cup, step "Boil.", then scrolls to
+# "Save recipe" (enabled) and stops without pressing it. Maestro can't run on a full disk
+# (it installs its driver app at the start of every run, and Android refuses installs then,
+# T25), so the runner then reads the button's position from the hierarchy, fills the disk,
+# and presses Save with one adb input tap, as step 1 did for the kill. The screen after the
+# tap is recorded with screencap and the app's log lines. Part 2 is
+# tc070_storage_check.yaml, after the runner deletes the fill files.
+# Expected: a clear error and no data loss.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC070 Full storage, form
+tags:
+  - tc070
+---
+- assertVisible: ".*, Recipes"
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Full Storage Test
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Water
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Boil.
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_01_form_filled
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Save recipe"
+    centerElement: true
+    timeout: 60000
+- assertVisible:
+    id: "submit-button"
+    text: "Save recipe"
+    enabled: true
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_02_save_ready

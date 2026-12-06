@@ -1,0 +1,22 @@
+# TC070 step 3, part 0 (section 11.4), on Feast_B, signed in to main and synced. The case's
+# precondition is airplane mode on, as in steps 1 and 2, so the save can only go to the
+# phone's database, and no sync or ingredient download writes to the disk while the runner
+# fills it. Cold start (the runner's local count force stops Expo Go just before), airplane
+# mode on ("Offline" on the Account page), then the Recipes tab, ready for the fill and
+# tc070_storage_save.yaml.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC070 Full storage, prepare
+tags:
+  - tc070
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Filters.*"
+    timeout: 60000
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_storage_00_offline_list
