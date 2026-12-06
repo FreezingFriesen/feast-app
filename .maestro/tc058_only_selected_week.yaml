@@ -1,0 +1,33 @@
+# TC058: the list shows only the selected week. Grocery Spinach Salad (Spinach, Olive oil)
+# is planned in week B (Mon Dec 14), so week A's list (Dec 7 to 13) has no Spinach and no
+# Olive oil line. The whole list is scrolled, top to bottom. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC058 Only the selected week
+tags:
+  - tc058
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- extendedWaitUntil:
+    visible: "All-purpose flour, .*"
+    timeout: 15000
+- assertNotVisible: "(Spinach|Olive oil), .*"
+- takeScreenshot: TC058_${DEV}_${RUN_DATE}_01_week_a_top
+- repeat:
+    times: 6
+    while:
+      notVisible: "Added by you"
+    commands:
+      - scroll
+      - assertNotVisible: "(Spinach|Olive oil), .*"
+- assertVisible: "Added by you"
+- assertNotVisible: "(Spinach|Olive oil), .*"
+- takeScreenshot: TC058_${DEV}_${RUN_DATE}_02_week_a_bottom

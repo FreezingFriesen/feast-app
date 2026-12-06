@@ -1,0 +1,74 @@
+# TC051: a servings change after the list exists. Week A, Mon Dec 7: Grocery Chicken Wraps
+# from 4 to 8 servings (8 / 4 = 2, so its rows double). Worked by hand:
+#   All-purpose flour 264 g (Grocery Pancakes, 2 cups) + 500 g = 764 g
+#   Salt 1 + 4 = 5 pinches, Canola oil 6 tbsp, Chicken breast 1000 g (one row in g, so it
+#   stays in g). Other lines unchanged (Carrot 3 pieces).
+# The list is derived, so it updates by itself. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC051 Servings change updates the list
+tags:
+  - tc051
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- tapOn: "Next week"
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Mon, Dec 7"
+- scrollUntilVisible:
+    element:
+      text: 'Grocery Chicken Wraps, 4 servings\. Edit'
+    timeout: 20000
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Grocery Chicken Wraps, 4 servings\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "Mon, Dec 7 · Lunch"
+- repeat:
+    times: 4
+    commands:
+      - tapOn: "More servings"
+- assertVisible: "8 servings"
+- tapOn:
+    id: "submit-button"
+    text: "Save changes"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: 'Grocery Chicken Wraps, 8 servings\. Edit'
+    timeout: 20000
+- takeScreenshot: TC051_${DEV}_${RUN_DATE}_01_wraps_8_servings
+
+# Week A's list.
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- extendedWaitUntil:
+    visible: "All-purpose flour, 764 grams"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Canola oil, 6 tablespoons"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Chicken breast, 1000 grams"
+    timeout: 20000
+- assertVisible: "Carrot, 3 pieces"
+- takeScreenshot: TC051_${DEV}_${RUN_DATE}_02_list_top
+- scrollUntilVisible:
+    element:
+      text: "Salt, 5 pinches"
+    timeout: 20000
+- takeScreenshot: TC051_${DEV}_${RUN_DATE}_03_list_salt

@@ -1,0 +1,62 @@
+# S5 meal plan on the main account. Week A (Dec 7 to 13): Mon Dec 7 Grocery Pancakes,
+# Grocery Chicken Wraps, Grocery Creamy Penne; Tue Dec 8 lunch Grocery Veggie Soup, dinner
+# Grocery Salmon Bowl. Week B (Dec 14 to 20): Mon Dec 14 lunch Grocery Spinach Salad.
+# Week C (Dec 21 to 27): nothing. A picked meal takes the recipe's servings (4).
+# Needs setup/s5_recipes.yaml. Env: none.
+appId: host.exp.exponent
+name: Setup S5 meal plan
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: ../subflows/planner_open.yaml
+- tapOn: "Next week"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sat, Dec 12"
+    selected: true
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Dec 7"
+      SLOT: Breakfast
+      RECIPE: Grocery Pancakes
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Dec 7"
+      SLOT: Lunch
+      RECIPE: Grocery Chicken Wraps
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Dec 7"
+      SLOT: Dinner
+      RECIPE: Grocery Creamy Penne
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Tue, Dec 8"
+      SLOT: Lunch
+      RECIPE: Grocery Veggie Soup
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Tue, Dec 8"
+      SLOT: Dinner
+      RECIPE: Grocery Salmon Bowl
+- scrollUntilVisible:
+    element:
+      text: "Next week"
+    direction: UP
+    timeout: 20000
+- tapOn: "Next week"
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Dec 14"
+      SLOT: Lunch
+      RECIPE: Grocery Spinach Salad

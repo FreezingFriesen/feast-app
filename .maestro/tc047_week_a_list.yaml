@@ -1,0 +1,71 @@
+# TC047 (A3 revision): week A's grocery list (Dec 7 to 13) has every item once, with the
+# amounts worked by hand from the v6 data, nothing extra, and no "can't combine" line.
+# The same screens are the evidence for TC048 (whole milk one line, 2 cups), TC049
+# (All-purpose flour one line, 514 g: 2 cups = 500 ml = 500 / 250 x 132 = 264 g, + 250 g),
+# TC057 (grandma's spice mix with its typed name, 1 tbsp) and TC059 (Salt one line,
+# 1 + 2 = 3 pinches). Each line is a checkbox labelled "<name>, <spoken amount>"; the
+# list is sorted by name, ignoring capitals. Needs setup/s5_recipes.yaml and s5_plan.yaml.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC047 Week A grocery list matches the hand list
+tags:
+  - tc047
+  - tc048
+  - tc049
+  - tc057
+  - tc059
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- extendedWaitUntil:
+    visible: "All-purpose flour, 514 grams"
+    timeout: 15000
+- assertNotVisible: ".*Also listed in another unit"
+# One line per name (a second match would be a second line for the same ingredient).
+- assertNotVisible:
+    text: "All-purpose flour, .*"
+    index: 1
+- takeScreenshot: TC047_${DEV}_${RUN_DATE}_01_top
+
+# The 18 lines in order. Each must be found (scrolling down), in the order the list sorts.
+- evalScript: "${output.lines = ['All-purpose flour, 514 grams', 'Baking powder, 2 teaspoons', 'Canola oil, 3 tablespoons', 'Carrot, 3 pieces', 'Chicken breast, 500 grams', 'Garlic, 3 pieces', \"grandma's spice mix, 1 tablespoon\", 'Grated parmesan, 0.5 cups', 'Long grain white rice, 1.5 cups', 'Penne rigate noodles, 400 grams', 'Salmon, 400 grams', 'Salt, 3 pinches', 'Soy sauce, 2 tablespoons', 'Unsalted butter, 2 tablespoons', 'Vegetable broth, 4 cups', 'White sugar, 2 tablespoons', 'whole milk, 2 cups', 'Whole raw egg, 2 pieces']}"
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 18
+    commands:
+      - evalScript: ${output.line = output.lines[output.n]}
+      - evalScript: ${output.n = output.n + 1}
+      - scrollUntilVisible:
+          element:
+            id: "grocery-row-button"
+            text: ${output.line}
+          timeout: 20000
+      - assertNotVisible: ".*Also listed in another unit"
+      - assertNotVisible:
+          text: "${output.line.split(', ')[0]}, .*"
+          index: 1
+- takeScreenshot: TC047_${DEV}_${RUN_DATE}_02_bottom
+- scrollUntilVisible:
+    element:
+      text: "Added by you"
+    timeout: 20000
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Whole raw egg, 2 pieces"
+    above:
+      text: "Added by you"
+- assertNotVisible:
+    id: "grocery-row-button"
+    below:
+      text: "Whole raw egg, 2 pieces"
+    above:
+      text: "Added by you"
+- takeScreenshot: TC047_${DEV}_${RUN_DATE}_03_end_of_list

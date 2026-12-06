@@ -1,0 +1,78 @@
+# TC056: untick and remove, week A (after TC052). Untick Salmon, remove Paper towels with
+# its remove button. Force stop, reopen, week A: Salmon stays unticked, Paper towels stays
+# gone ("Nothing added yet."), Carrot and Salt stay ticked. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC056 Untick and remove
+tags:
+  - tc056
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Salmon, 400 grams"
+      checked: true
+    timeout: 20000
+- tapOn:
+    id: "grocery-row-button"
+    text: "Salmon, 400 grams"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Salmon, 400 grams"
+      checked: false
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Remove Paper towels"
+    timeout: 20000
+- tapOn: "Remove Paper towels"
+- extendedWaitUntil:
+    visible: 'Nothing added yet\.'
+    timeout: 10000
+- takeScreenshot: TC056_${DEV}_${RUN_DATE}_01_before_restart
+
+# Force stop and reopen.
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Salmon, 400 grams"
+    timeout: 20000
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salmon, 400 grams"
+    checked: false
+- scrollUntilVisible:
+    element:
+      text: "Added by you"
+    timeout: 20000
+- assertVisible: 'Nothing added yet\.'
+- assertNotVisible: ".*Paper towels.*"
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Carrot, 3 pieces"
+    checked: true
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salt, 5 pinches"
+    checked: true
+- takeScreenshot: TC056_${DEV}_${RUN_DATE}_02_after_restart

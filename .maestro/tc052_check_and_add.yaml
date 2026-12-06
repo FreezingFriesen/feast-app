@@ -1,0 +1,198 @@
+# TC052: check off and add items, week A (after TC051, so Salt is 5 pinches).
+# 1. Tick Carrot, Salmon and Salt: ticked lines sink to the bottom of the list. Force stop
+#    and reopen: the 3 ticks are still there.
+# 2. + Add item: "Paper towels" appears under "Added by you". An empty item is refused
+#    ("Required"). "<script>x</script>" is refused ("Contains characters that are not
+#    allowed") and nothing is added. Then Done.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC052 Check off and add items
+tags:
+  - tc052
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+
+# 1. Tick three lines.
+- evalScript: "${output.ticks = ['Carrot, 3 pieces', 'Salmon, 400 grams', 'Salt, 5 pinches']}"
+- evalScript: ${output.t = 0}
+- repeat:
+    times: 3
+    commands:
+      - evalScript: ${output.line = output.ticks[output.t]}
+      - evalScript: ${output.t = output.t + 1}
+      - scrollUntilVisible:
+          element:
+            id: "grocery-row-button"
+            text: ${output.line}
+            checked: false
+          timeout: 20000
+      - tapOn:
+          id: "grocery-row-button"
+          text: ${output.line}
+      - scrollUntilVisible:
+          element:
+            id: "grocery-row-button"
+            text: ${output.line}
+            checked: true
+          timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Added by you"
+    timeout: 20000
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Carrot, 3 pieces"
+    checked: true
+    below:
+      text: "Whole raw egg, 2 pieces"
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salmon, 400 grams"
+    checked: true
+    below:
+      text: "Whole raw egg, 2 pieces"
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salt, 5 pinches"
+    checked: true
+    below:
+      text: "Whole raw egg, 2 pieces"
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_01_ticked_at_bottom
+
+# Force stop and reopen.
+- stopApp
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- scrollUntilVisible:
+    element:
+      text: "Added by you"
+    timeout: 20000
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Carrot, 3 pieces"
+    checked: true
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salmon, 400 grams"
+    checked: true
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Salt, 5 pinches"
+    checked: true
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Whole raw egg, 2 pieces"
+    checked: false
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_02_ticks_after_restart
+
+# 2. Add items.
+- scrollUntilVisible:
+    element:
+      text: "Add an item to this week's list"
+    timeout: 20000
+- tapOn: "Add an item to this week's list"
+- extendedWaitUntil:
+    visible: "Add an item"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "Item"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Item"
+    index: 1
+- inputText: Paper towels
+- runFlow: subflows/keyboard_off.yaml
+- tapOn:
+    id: "submit-button"
+    text: "Add to list"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Paper towels"
+      below:
+        text: "Added by you"
+    centerElement: true
+    timeout: 20000
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_03_paper_towels_added
+
+# Empty item: refused.
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Add to list"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "submit-button"
+    text: "Add to list"
+- scrollUntilVisible:
+    element:
+      text: "Required"
+      below:
+        text: "Add an item"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_04_empty_refused
+
+# Script text: refused, nothing added.
+- tapOn:
+    text: "Item"
+    index: 1
+- inputText: "<script>x</script>"
+- runFlow: subflows/keyboard_off.yaml
+- assertVisible: '<script>x</script>'
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Add to list"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "submit-button"
+    text: "Add to list"
+- scrollUntilVisible:
+    element:
+      text: "Contains characters that are not allowed"
+    direction: UP
+    centerElement: true
+    timeout: 20000
+- assertNotVisible:
+    id: "grocery-row-button"
+    text: ".*script.*"
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_05_script_refused
+- scrollUntilVisible:
+    element:
+      text: "Close the add item form"
+    timeout: 20000
+- tapOn: "Close the add item form"
+- scrollUntilVisible:
+    element:
+      text: "Added by you"
+    direction: UP
+    timeout: 20000
+- assertNotVisible:
+    id: "grocery-row-button"
+    text: ".*script.*"
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Paper towels"
+- takeScreenshot: TC052_${DEV}_${RUN_DATE}_06_after_done

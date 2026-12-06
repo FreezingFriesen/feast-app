@@ -1,0 +1,27 @@
+# TC053 (A3 revision): an empty week. Week C (Dec 21 to 27) has nothing planned: the
+# Grocery tab shows "No meals planned this week" with "Open the meal planner". No crash, no
+# blank list. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC053 An empty week
+tags:
+  - tc053
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "3"
+      RANGE: "Dec 21 – 27"
+- extendedWaitUntil:
+    visible: "No meals planned this week"
+    timeout: 15000
+- assertVisible:
+    id: "submit-button"
+    text: "Open the meal planner"
+- assertNotVisible:
+    id: "grocery-row-button"
+- takeScreenshot: TC053_${DEV}_${RUN_DATE}_01_week_c

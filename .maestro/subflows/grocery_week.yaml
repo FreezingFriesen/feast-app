@@ -1,0 +1,16 @@
+# Opens the Grocery tab on this week, then taps the week selector's "Next week" WEEKS times
+# (1 to 3) and checks the header names the expected week, e.g. "Week of Dec 7 – 13".
+# Env: WEEKS, RANGE (the header's date range, as the app writes it).
+appId: host.exp.exponent
+---
+- runFlow: grocery_open.yaml
+- evalScript: ${output.w = 0}
+- repeat:
+    while:
+      true: ${output.w < Number(WEEKS)}
+    commands:
+      - tapOn: "Next week"
+      - evalScript: ${output.w = output.w + 1}
+- extendedWaitUntil:
+    visible: "Week of ${RANGE}"
+    timeout: 10000

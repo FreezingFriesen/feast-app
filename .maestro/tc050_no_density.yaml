@@ -1,0 +1,39 @@
+# TC050: no density data. Week B (Dec 14 to 20) has Grocery Spinach Salad: Spinach 1 cup
+# and Spinach 100 g. v6 has no grams_per_cup for Spinach, so the two can't be combined:
+# two Spinach lines, 100 g and 1 cup, each marked "Also listed in another unit; can't
+# combine without conversion data" (row label ends ". Also listed in another unit"). No
+# combined Spinach line. Olive oil 1 tbsp. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC050 No density data keeps units apart
+tags:
+  - tc050
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "2"
+      RANGE: "Dec 14 – 20"
+- extendedWaitUntil:
+    visible: "Olive oil, 1 tablespoon"
+    timeout: 15000
+- assertVisible:
+    id: "grocery-row-button"
+    text: 'Spinach, 100 grams\. Also listed in another unit'
+- assertVisible:
+    id: "grocery-row-button"
+    text: 'Spinach, 1 cup\. Also listed in another unit'
+- assertVisible:
+    text: "Also listed in another unit; can't combine without conversion data"
+    optional: true
+# No combined line (a combined label has no "Also listed" part).
+- assertNotVisible: 'Spinach, [0-9.]+ (grams|cups?)'
+- assertNotVisible:
+    id: "grocery-row-button"
+    text: 'Spinach.*'
+    index: 2
+- takeScreenshot: TC050_${DEV}_${RUN_DATE}_01_week_b

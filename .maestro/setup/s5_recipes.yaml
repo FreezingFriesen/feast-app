@@ -1,0 +1,24 @@
+# S5 test data on the main account (runbook section S5): six recipes, all Servings 4 with
+# one step "Cook.". Names are exact v6 names or aliases, except "grandma's spice mix",
+# which matches nothing on purpose. Run once (there is no delete screen). Env: none.
+appId: host.exp.exponent
+name: Setup S5 grocery recipes
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- evalScript: "${output.recipe = { title: 'Grocery Pancakes', servings: '4', mealTypes: ['Breakfast'], step: 'Cook.', rows: [['All-purpose flour', '2', 'cup'], ['whole milk', '1', 'cup'], ['Whole raw egg', '2', 'piece'], ['White sugar', '2', 'tbsp'], ['Salt', '1', 'pinch'], ['Baking powder', '2', 'tsp']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Grocery Chicken Wraps', servings: '4', mealTypes: ['Lunch'], step: 'Cook.', rows: [['All-purpose flour', '250', 'g'], ['Salt', '2', 'pinch'], ['Canola oil', '3', 'tbsp'], ['Chicken breast', '500', 'g']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Grocery Creamy Penne', servings: '4', mealTypes: ['Dinner'], step: 'Cook.', rows: [['Penne rigate noodles', '400', 'g'], ['whole milk', '1', 'cup'], ['Grated parmesan', '0.5', 'cup'], ['Garlic', '2', 'piece'], ['Unsalted butter', '2', 'tbsp']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Grocery Veggie Soup', servings: '4', mealTypes: ['Lunch'], step: 'Cook.', rows: [['Carrot', '3', 'piece'], ['Vegetable broth', '4', 'cup'], [\"grandma's spice mix\", '1', 'tbsp'], ['Garlic', '1', 'piece']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Grocery Salmon Bowl', servings: '4', mealTypes: ['Dinner'], step: 'Cook.', rows: [['Salmon', '400', 'g'], ['Long grain white rice', '1.5', 'cup'], ['Soy sauce', '2', 'tbsp']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Grocery Spinach Salad', servings: '4', mealTypes: ['Lunch'], step: 'Cook.', rows: [['Spinach', '1', 'cup'], ['Spinach', '100', 'g'], ['Olive oil', '1', 'tbsp']] }}"
+- runFlow: ../subflows/recipe_create.yaml

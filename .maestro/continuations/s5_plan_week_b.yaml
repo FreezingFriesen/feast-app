@@ -1,0 +1,78 @@
+# The rest of setup/s5_plan.yaml after run R43 stopped on a test tool error. R43 had
+# already added week A's five meals (Mon Dec 7 Grocery Pancakes, Grocery Chicken Wraps,
+# Grocery Creamy Penne, Tue Dec 8 Grocery Veggie Soup, Grocery Salmon Bowl), so running the
+# setup again would plan them twice. This checks week A's Monday and Tuesday, then adds
+# week B's meal: Mon Dec 14 lunch Grocery Spinach Salad. Env: none.
+appId: host.exp.exponent
+name: Setup S5 meal plan, week B
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: ../subflows/planner_open.yaml
+
+# Week A, as R43 left it.
+- tapOn: "Next week"
+- runFlow:
+    file: ../subflows/planner_day.yaml
+    env:
+      DAY: "Mon, Dec 7"
+- assertVisible:
+    text: 'Grocery Pancakes, 4 servings\. Edit'
+    below:
+      text: "Breakfast"
+    above:
+      text: "Lunch"
+- assertVisible:
+    text: 'Grocery Chicken Wraps, 4 servings\. Edit'
+    below:
+      text: "Lunch"
+    above:
+      text: "Dinner"
+- scrollUntilVisible:
+    element:
+      text: 'Grocery Creamy Penne, 4 servings\. Edit'
+      below:
+        text: "Dinner"
+    timeout: 20000
+- assertNotVisible:
+    id: "day-slot-entry-button"
+    text: 'Grocery Pancakes, 4 servings\. Edit'
+    index: 1
+- runFlow:
+    file: ../subflows/planner_day.yaml
+    env:
+      DAY: "Tue, Dec 8"
+- assertNotVisible:
+    text: '.*, .*\. Edit'
+    below:
+      text: "Breakfast"
+    above:
+      text: "Lunch"
+- assertVisible:
+    text: 'Grocery Veggie Soup, 4 servings\. Edit'
+    below:
+      text: "Lunch"
+    above:
+      text: "Dinner"
+- assertVisible:
+    text: 'Grocery Salmon Bowl, 4 servings\. Edit'
+    below:
+      text: "Dinner"
+
+# Week B.
+- scrollUntilVisible:
+    element:
+      text: "Next week"
+    direction: UP
+    timeout: 20000
+- tapOn: "Next week"
+- runFlow:
+    file: ../subflows/planner_add.yaml
+    env:
+      DAY: "Mon, Dec 14"
+      SLOT: Lunch
+      RECIPE: Grocery Spinach Salad
