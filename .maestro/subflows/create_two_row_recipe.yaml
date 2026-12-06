@@ -1,0 +1,44 @@
+# From the tabs: creates a recipe with 2 servings, two ingredient rows and one step "Mix.",
+# then checks it's in the list with "2 servings · 2 ingredients". No meal type, no tags.
+# Env: TITLE, NAME1, QTY1, UNIT1, NAME2, QTY2, UNIT2.
+appId: host.exp.exponent
+---
+- runFlow: recipe_new.yaml
+- runFlow:
+    file: recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: ${TITLE}
+- runFlow:
+    file: recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: ${NAME1}
+      QTY: ${QTY1}
+      UNIT: ${UNIT1}
+- runFlow:
+    file: recipe_ingredient.yaml
+    env:
+      N: 2
+      NAME: ${NAME2}
+      QTY: ${QTY2}
+      UNIT: ${UNIT2}
+- runFlow:
+    file: recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Mix.
+- runFlow: recipe_save.yaml
+- extendedWaitUntil:
+    notVisible: "Save recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: ${TITLE}
+    centerElement: true
+    timeout: 20000

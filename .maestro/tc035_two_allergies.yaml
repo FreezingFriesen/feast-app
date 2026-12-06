@@ -1,0 +1,86 @@
+# TC035: several allergies, then one removed, with no restart in between. Starts with the
+# allergies set to Milk (after TC034). Needs setup/s3_recipes.yaml (R1 to R5).
+# 1. Add Wheat (Milk, Wheat), Recipes tab with the filter on: among R1, R2, R4 and R5 only
+#    R2 shows. Recipes containing milk or wheat on this account: R1, R4, R5 and Scaling Test
+#    (All-purpose flour), so 4 are hidden.
+# 2. Remove Wheat (Milk). 3. Back to Recipes, no restart: R4 and Scaling Test show again,
+#    R1 and R5 stay hidden, 2 hidden. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC035 Two allergies then one removed
+tags:
+  - tc035
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+
+# 1. Milk and Wheat.
+- runFlow:
+    file: subflows/toggle_allergy.yaml
+    env:
+      CHIP: Wheat
+      SUMMARY: Milk, Wheat
+- tapOn: ".*, Recipes"
+# The list may keep a scroll position from an earlier flow, so go back to the top first.
+- scrollUntilVisible:
+    element:
+      text: "Using your allergies & diets: Milk, Wheat"
+    direction: UP
+    timeout: 30000
+- assertVisible:
+    text: "Filter by my allergies and diets"
+    checked: true
+- assertVisible: "4 recipes hidden by your allergies & diets"
+- takeScreenshot: TC035_${DEV}_${RUN_DATE}_01_milk_wheat_top
+- scrollUntilVisible:
+    element:
+      text: "None Test R2, 2 servings · 2 ingredients"
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Wheat Test R4"
+- assertNotVisible: "Both Test R5"
+- takeScreenshot: TC035_${DEV}_${RUN_DATE}_02_milk_wheat_rows
+- scrollUntilVisible:
+    element:
+      text: "Chicken Stir Fry"
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Wheat Test R4"
+- assertNotVisible: "Both Test R5"
+- assertNotVisible: "Scaling Test"
+
+# 2. Remove Wheat. 3. Back to Recipes without a restart.
+- runFlow:
+    file: subflows/toggle_allergy.yaml
+    env:
+      CHIP: Wheat
+      SUMMARY: Milk
+- tapOn: ".*, Recipes"
+# The list keeps its scroll position from step 1, so go back to the top first.
+- scrollUntilVisible:
+    element:
+      text: "Using your allergies & diets: Milk"
+    direction: UP
+    timeout: 30000
+- assertVisible: "2 recipes hidden by your allergies & diets"
+- scrollUntilVisible:
+    element:
+      text: "Wheat Test R4, 2 servings · 2 ingredients"
+    centerElement: true
+    timeout: 30000
+- assertVisible: "None Test R2, 2 servings · 2 ingredients"
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Both Test R5"
+- takeScreenshot: TC035_${DEV}_${RUN_DATE}_03_milk_only_wheat_back
+- scrollUntilVisible:
+    element:
+      text: "Scaling Test"
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Both Test R5"
+- takeScreenshot: TC035_${DEV}_${RUN_DATE}_04_milk_only_scaling_test_back

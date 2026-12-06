@@ -1,0 +1,94 @@
+# TC034: the allergen decision table, with the main account's allergies set to Milk (the
+# runner sets them first with subflows/toggle_allergy.yaml, CHIP Milk, SUMMARY Milk).
+# Needs setup/s3_recipes.yaml (R1 to R5). From the v6 ingredient data on the phone:
+#   R1 contains milk, R5 milk and wheat: hidden while the filter is on.
+#   R2 (sugar, salt): shown. R3: shown with "Couldn't check: grandma's spice mix", never
+#   as safe. R4 (wheat): shown.
+# No other recipe on this account contains milk, so the hidden count is 2.
+# 1. Recipes tab, filter on (the default). 2. Turn the switch off: every recipe shows, R1
+# and R5 with "Contains: Milk", and the "filter is off" notice.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC034 Allergen decision table
+tags:
+  - tc034
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Using your allergies & diets: Milk"
+    timeout: 30000
+
+# 1. Filter on.
+- assertVisible:
+    text: "Filter by my allergies and diets"
+    checked: true
+- assertVisible: "2 recipes hidden by your allergies & diets"
+- assertVisible: "Allergens come from ingredient data that hasn't been fully reviewed\\. Always check labels\\."
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_01_filter_on_top
+- scrollUntilVisible:
+    element:
+      text: "Unmatched Test R3, .*Couldn't check: grandma's spice mix.*"
+    centerElement: true
+    timeout: 30000
+- assertVisible: "None Test R2, 2 servings · 2 ingredients"
+- assertVisible: "Wheat Test R4, 2 servings · 2 ingredients"
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Both Test R5"
+- assertNotVisible: '.*\bsafe\b.*'
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_02_filter_on_rows
+- scrollUntilVisible:
+    element:
+      text: "Chicken Stir Fry"
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Milk Test R1"
+- assertNotVisible: "Both Test R5"
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_03_filter_on_end_of_list
+
+# 2. Filter off.
+- scrollUntilVisible:
+    element:
+      text: "Filter by my allergies and diets"
+    direction: UP
+    timeout: 30000
+- tapOn: "Filter by my allergies and diets"
+- extendedWaitUntil:
+    visible: "Your allergy & diet filter is off\\. Recipes with your allergens are marked, not hidden\\."
+    timeout: 15000
+- assertVisible:
+    text: "Filter by my allergies and diets"
+    checked: false
+- assertNotVisible: ".*hidden by your allergies & diets"
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_04_filter_off_top
+# Newest first, so R5 is at the top of the list and R1 further down.
+- scrollUntilVisible:
+    element:
+      text: "Both Test R5, .*Contains: Milk.*"
+    centerElement: true
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Milk Test R1, .*Contains: Milk.*"
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: '.*\bsafe\b.*'
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_05_filter_off_contains_milk
+- assertVisible: "Unmatched Test R3, 2 servings · 2 ingredients.*"
+- assertVisible: "None Test R2, 2 servings · 2 ingredients"
+- assertVisible: "Wheat Test R4, 2 servings · 2 ingredients.*"
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_06_filter_off_other_rows
+# R3 is never shown as safe: its own screen names the ingredient that couldn't be checked.
+- tapOn: "Unmatched Test R3, 2 servings · 2 ingredients.*"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Couldn't check: grandma's spice mix"
+- assertNotVisible: '.*\bsafe\b.*'
+- takeScreenshot: TC034_${DEV}_${RUN_DATE}_07_r3_detail_couldnt_check
+- tapOn:
+    id: "app-header-back-button"

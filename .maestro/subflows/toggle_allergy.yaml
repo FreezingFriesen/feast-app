@@ -1,0 +1,44 @@
+# From the tabs: Account, Allergies & Diets, toggles one allergy chip, saves, and checks the
+# saved summary line. Env: CHIP (an allergy label, e.g. Milk), SUMMARY (the summary line
+# expected after the save, e.g. "Milk", "Milk, Wheat" or "None").
+appId: host.exp.exponent
+---
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- tapOn: "Allergies & Diets"
+- extendedWaitUntil:
+    visible: "Dietary restrictions"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "chip-select-option-button"
+      text: ${CHIP}
+    centerElement: true
+- tapOn:
+    id: "chip-select-option-button"
+    text: ${CHIP}
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Save"
+    centerElement: true
+- tapOn:
+    id: "submit-button"
+    text: "Save"
+- extendedWaitUntil:
+    visible: 'Saved on this phone\.'
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: ${SUMMARY}
+      above:
+        text: "Feast filters recipes by these by default.*"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "app-header-back-button"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000

@@ -1,0 +1,68 @@
+# S3 test data: five recipes for the allergen decision table (TC034, TC035), each with 2
+# servings and one step "Mix.". Ingredient names are exact v6 names or aliases, so the
+# phone's copy of the ingredient data matches them:
+#   Milk Test R1      whole milk 1 cup (alias of Whole milk (3.25%), milk), White sugar 1 tbsp
+#   None Test R2      White sugar 1 tbsp, Salt 1 pinch (neither allergen)
+#   Unmatched Test R3 White sugar 1 tbsp, grandma's spice mix 1 tsp (matches nothing)
+#   Wheat Test R4     All-purpose flour 1 cup (wheat), Salt 1 pinch
+#   Both Test R5      whole milk 1 cup, All-purpose flour 1 cup (milk and wheat)
+# Run once (there is no delete screen). Env (runner): none.
+appId: host.exp.exponent
+name: Setup S3 recipes R1 to R5
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    file: ../subflows/create_two_row_recipe.yaml
+    env:
+      TITLE: Milk Test R1
+      NAME1: whole milk
+      QTY1: "1"
+      UNIT1: cup
+      NAME2: White sugar
+      QTY2: "1"
+      UNIT2: tbsp
+- runFlow:
+    file: ../subflows/create_two_row_recipe.yaml
+    env:
+      TITLE: None Test R2
+      NAME1: White sugar
+      QTY1: "1"
+      UNIT1: tbsp
+      NAME2: Salt
+      QTY2: "1"
+      UNIT2: pinch
+- runFlow:
+    file: ../subflows/create_two_row_recipe.yaml
+    env:
+      TITLE: Unmatched Test R3
+      NAME1: White sugar
+      QTY1: "1"
+      UNIT1: tbsp
+      NAME2: grandma's spice mix
+      QTY2: "1"
+      UNIT2: tsp
+- runFlow:
+    file: ../subflows/create_two_row_recipe.yaml
+    env:
+      TITLE: Wheat Test R4
+      NAME1: All-purpose flour
+      QTY1: "1"
+      UNIT1: cup
+      NAME2: Salt
+      QTY2: "1"
+      UNIT2: pinch
+- runFlow:
+    file: ../subflows/create_two_row_recipe.yaml
+    env:
+      TITLE: Both Test R5
+      NAME1: whole milk
+      QTY1: "1"
+      UNIT1: cup
+      NAME2: All-purpose flour
+      QTY2: "1"
+      UNIT2: cup

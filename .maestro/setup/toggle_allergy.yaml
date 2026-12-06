@@ -1,0 +1,13 @@
+# Toggles one allergy on the signed-in account and checks the saved summary. S3 runs it with
+# CHIP=Milk SUMMARY=Milk before TC034, and CHIP=Milk SUMMARY=None after TC035, so the
+# planner's recipe picker (S4, S5) isn't filtered. Env (runner, -e): CHIP, SUMMARY.
+appId: host.exp.exponent
+name: Setup toggle one allergy
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: ../subflows/toggle_allergy.yaml
