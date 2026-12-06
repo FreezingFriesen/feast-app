@@ -1,0 +1,112 @@
+# TC031: view and scale recipes offline. Airplane mode on, then open Chicken Stir Fry,
+# Scaling Test and Grocery Pancakes, scroll each, tap + then -. Worked by hand:
+#   Chicken Stir Fry (6 servings, 500 g, 2 pieces, 2 tbsp): 7 servings = 583.33 g,
+#     2.33 pieces, 2.33 tbsp; back to 6 = 500 g.
+#   Scaling Test (4 servings, 2 cups, 3 pieces, 0.5 tsp): 5 = 2.5 cups, 3.75 pieces,
+#     0.63 tsp; back to 4 = 2 cups.
+#   Grocery Pancakes (4 servings, 2 cups flour, 1 cup milk, 2 pieces egg): 5 = 2.5 cups,
+#     1.25 cups, 2.5 pieces; back to 4 = 2 cups.
+# Everything works as online, with no spinner waiting for the network. Ends offline (the
+# next S6 cases start offline). The list sorts newest first and keeps its scroll position,
+# so after Chicken Stir Fry (the oldest, last) it searches up. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC031 View and scale offline
+tags:
+  - tc031
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- tapOn: ".*, Recipes"
+
+# Chicken Stir Fry.
+- scrollUntilVisible:
+    element:
+      text: "Chicken Stir Fry, 6 servings · 3 ingredients.*"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Chicken Stir Fry, 6 servings · 3 ingredients.*"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 6"
+- assertVisible: "500 g"
+- tapOn: "Increase servings"
+- assertVisible: "Servings: 7"
+- assertVisible: "583.33 g"
+- assertVisible: "2.33 pieces"
+- assertVisible: "2.33 tbsp"
+- assertNotVisible: "Loading.*"
+- takeScreenshot: TC031_${DEV}_${RUN_DATE}_01_chicken_7_offline
+- tapOn: "Decrease servings"
+- assertVisible: "Servings: 6"
+- assertVisible: "500 g"
+- scrollUntilVisible:
+    element:
+      text: 'Serve with rice\.'
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "app-header-back-button"
+
+# Scaling Test.
+- scrollUntilVisible:
+    element:
+      text: "Scaling Test, 4 servings · 3 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: "Scaling Test, 4 servings · 3 ingredients.*"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- tapOn: "Increase servings"
+- assertVisible: "Servings: 5"
+- assertVisible: "2.5 cups"
+- assertVisible: "3.75 pieces"
+- assertVisible: "0.63 tsp"
+- takeScreenshot: TC031_${DEV}_${RUN_DATE}_02_scaling_5_offline
+- tapOn: "Decrease servings"
+- assertVisible: "Servings: 4"
+- assertVisible: "2 cups"
+- scrollUntilVisible:
+    element:
+      text: 'Mix\.'
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "app-header-back-button"
+
+# Grocery Pancakes.
+- scrollUntilVisible:
+    element:
+      text: "Grocery Pancakes, 4 servings · 6 ingredients.*"
+    direction: UP
+    centerElement: true
+    timeout: 30000
+- tapOn: "Grocery Pancakes, 4 servings · 6 ingredients.*"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- tapOn: "Increase servings"
+- assertVisible: "Servings: 5"
+- assertVisible: "2.5 cups"
+- assertVisible: "1.25 cups"
+- assertVisible: "2.5 pieces"
+- takeScreenshot: TC031_${DEV}_${RUN_DATE}_03_pancakes_5_offline
+- tapOn: "Decrease servings"
+- assertVisible: "Servings: 4"
+- assertVisible: "2 cups"
+- scrollUntilVisible:
+    element:
+      text: 'Cook\.'
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "app-header-back-button"
+- tapOn: ".*, Account"
+- assertVisible: "Offline"

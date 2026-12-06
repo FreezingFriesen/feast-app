@@ -1,0 +1,63 @@
+# TC070 step 2: after the kill (tc070_kill_prepare.yaml plus the runner's tap and
+# force-stop), reopen with airplane mode still on. Kill Test is either fully saved (every
+# field there: 2 servings, Water 1 cup, step "Boil.") or not saved at all, never half a
+# record. A saved Kill Test would be the newest recipe, so the first row. "Not saved" is
+# checked by scrolling the whole list down to its last row, Chicken Stir Fry (the oldest),
+# with no Kill Test on the way. Then airplane mode off and "Everything is synced.".
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC070 Kill during save, check
+tags:
+  - tc070
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- takeScreenshot: TC070_${DEV}_${RUN_DATE}_01_list_after_kill
+# Saved: the whole record.
+- runFlow:
+    when:
+      visible: "Kill Test.*"
+    commands:
+      - assertVisible: "Kill Test, 2 servings · 1 ingredients.*"
+      - tapOn: "Kill Test, 2 servings · 1 ingredients.*"
+      - extendedWaitUntil:
+          visible: "Start cooking"
+          timeout: 15000
+      - assertVisible: "Servings: 2"
+      - assertVisible: "Ingredients: 1"
+      - assertVisible: "Water"
+      - assertVisible: "1 cup"
+      - scrollUntilVisible:
+          element:
+            text: 'Boil\.'
+          centerElement: true
+          timeout: 20000
+      - takeScreenshot: TC070_${DEV}_${RUN_DATE}_02_kill_test_saved_whole
+      - tapOn:
+          id: "app-header-back-button"
+# Not saved: no Kill Test anywhere down to the last row.
+- runFlow:
+    when:
+      notVisible: "Kill Test.*"
+    commands:
+      - repeat:
+          times: 12
+          while:
+            notVisible: "Chicken Stir Fry.*"
+          commands:
+            - scroll
+            - assertNotVisible: "Kill Test.*"
+      - assertVisible: "Chicken Stir Fry.*"
+      - assertNotVisible: "Kill Test.*"
+      - takeScreenshot: TC070_${DEV}_${RUN_DATE}_02_kill_test_not_saved
+- runFlow: subflows/airplane_off.yaml

@@ -1,0 +1,65 @@
+# TC071's edit loop. The caller sets output.titles (20 recipe titles) and output.e (how many
+# of them are already edited, 0 at the start) with evalScript. For each remaining title:
+# Edit, erase the Notes box, type "Offline edit NN", Save changes.
+# Reaching Notes: the form of a 50 row recipe is very long, and every scroll step reads the
+# whole screen (about 700 elements, about 20 s a step), so small scroll steps take more than
+# 10 minutes (T16). Fast swipes first (each one flings several screens down) until Notes is
+# on screen, then the usual scroll that brings it to the middle, away from the tab bar.
+appId: host.exp.exponent
+---
+- repeat:
+    times: 20
+    while:
+      true: ${output.e < 20}
+    commands:
+      - evalScript: ${output.title = output.titles[output.e]}
+      - evalScript: ${output.e = output.e + 1}
+      - evalScript: "${output.note = 'Offline edit ' + (output.e < 10 ? '0' : '') + output.e}"
+      # Each saved edit moves that recipe to the top (newest first), so every search
+      # starts from the top of the list ("Filters, closed") and goes down.
+      - scrollUntilVisible:
+          element:
+            text: "Filters.*"
+          direction: UP
+          timeout: 120000
+      - scrollUntilVisible:
+          element:
+            text: "Edit ${output.title}"
+          centerElement: true
+          timeout: 60000
+      - tapOn: "Edit ${output.title}"
+      - extendedWaitUntil:
+          visible: "Edit Recipe"
+          timeout: 15000
+      - repeat:
+          times: 15
+          while:
+            notVisible: "Notes"
+          commands:
+            - swipe:
+                start: 50%, 85%
+                end: 50%, 25%
+                duration: 150
+      - scrollUntilVisible:
+          element:
+            text: "Notes"
+          centerElement: true
+          timeout: 300000
+      - tapOn:
+          text: "Notes"
+          index: 1
+      - eraseText: 100
+      - inputText: ${output.note}
+      - runFlow: keyboard_off.yaml
+      - assertVisible: ${output.note}
+      - scrollUntilVisible:
+          element:
+            id: "submit-button"
+          centerElement: true
+          timeout: 300000
+      - tapOn:
+          id: "submit-button"
+          text: "Save changes"
+      - extendedWaitUntil:
+          notVisible: "Edit Recipe"
+          timeout: 15000

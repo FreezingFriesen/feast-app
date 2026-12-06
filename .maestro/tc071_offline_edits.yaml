@@ -1,0 +1,42 @@
+# TC071: 20 offline edits and an airplane mode toggle. Needs setup/s6_toggle_recipe.yaml
+# (the 20th recipe, Toggle Test). The edits are made by subflows/note_edit_loop.yaml. If a
+# run stops part way with airplane mode still on, continuations/tc071_resume.yaml carries
+# on from the next edit (a second run from the start would retype notes that are already
+# there, and Save stays disabled when nothing changed).
+# 1. Airplane mode on. The Notes of 20 recipes become "Offline edit 01" to "Offline edit 20"
+#    (any old notes are erased first). The Account page shows "Offline" and "20 changes
+#    will sync when you're back online.".
+# 2. Airplane mode off, then on again at once (well within 2 seconds).
+# 3. Off, and "Everything is synced.".
+# The runner then reads the server copy (verify --notes-prefix "Offline edit "): 20 live
+# recipes with those notes, 20 distinct titles, and the recipe count unchanged.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC071 Twenty offline edits and a toggle
+tags:
+  - tc071
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- tapOn: ".*, Recipes"
+- evalScript: "${output.titles = ['Chicken Stir Fry', 'Injection Test', 'Fifty Rows', 'Scaling Test', 'Fraction Test', 'Milk Test R1', 'None Test R2', 'Unmatched Test R3', 'Wheat Test R4', 'Both Test R5', 'Oatmeal', 'Pancakes', 'Tomato Soup', 'Grocery Pancakes', 'Grocery Chicken Wraps', 'Grocery Creamy Penne', 'Grocery Veggie Soup', 'Grocery Salmon Bowl', 'Grocery Spinach Salad', 'Toggle Test']}"
+- evalScript: ${output.e = 0}
+- runFlow: subflows/note_edit_loop.yaml
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Offline"
+- assertVisible: "20 changes will sync when you're back online\\."
+- takeScreenshot: TC071_${DEV}_${RUN_DATE}_01_20_waiting
+
+# 2. Off, then on again at once. 3. Off, and synced.
+- setAirplaneMode: disabled
+- setAirplaneMode: enabled
+- runFlow: subflows/airplane_off.yaml
+- takeScreenshot: TC071_${DEV}_${RUN_DATE}_02_synced

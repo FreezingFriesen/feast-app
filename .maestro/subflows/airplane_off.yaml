@@ -1,0 +1,13 @@
+# Turns airplane mode off, waits for the app to see the connection again ("Offline" gone
+# from the Account page), then runs Sync now and waits for "Everything is synced.".
+appId: host.exp.exponent
+---
+- setAirplaneMode: disabled
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Offline"
+    timeout: 90000
+- runFlow: wait_synced.yaml

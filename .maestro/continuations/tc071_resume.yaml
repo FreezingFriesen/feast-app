@@ -1,0 +1,42 @@
+# TC071 carried on after a run that stopped part way (T16: R59 stopped on the third edit,
+# Fifty Rows, before changing it). Airplane mode is still on from that run, and the edits
+# it saved are still waiting to sync. This flow checks that ("Offline" and "<DONE> changes
+# will sync when you're back online."), then makes the remaining edits with the same loop
+# (subflows/note_edit_loop.yaml, from title number DONE + 1), and finishes TC071 exactly as
+# tc071_offline_edits.yaml does: 20 changes waiting, off, on again at once, off, and
+# "Everything is synced.".
+# Env (runner): DONE (edits already saved, e.g. 2), DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC071 Twenty offline edits and a toggle (continued)
+tags:
+  - tc071
+  - offline
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Offline"
+- assertVisible: "${DONE == 1 ? '1 change' : DONE + ' changes'} will sync when you're back online\\."
+- takeScreenshot: TC071_${DEV}_${RUN_DATE}_00_resume_${DONE}_waiting
+- tapOn: ".*, Recipes"
+- evalScript: "${output.titles = ['Chicken Stir Fry', 'Injection Test', 'Fifty Rows', 'Scaling Test', 'Fraction Test', 'Milk Test R1', 'None Test R2', 'Unmatched Test R3', 'Wheat Test R4', 'Both Test R5', 'Oatmeal', 'Pancakes', 'Tomato Soup', 'Grocery Pancakes', 'Grocery Chicken Wraps', 'Grocery Creamy Penne', 'Grocery Veggie Soup', 'Grocery Salmon Bowl', 'Grocery Spinach Salad', 'Toggle Test']}"
+- evalScript: ${output.e = parseInt(DONE)}
+- runFlow: ../subflows/note_edit_loop.yaml
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Offline"
+- assertVisible: "20 changes will sync when you're back online\\."
+- takeScreenshot: TC071_${DEV}_${RUN_DATE}_01_20_waiting
+
+# 2. Off, then on again at once. 3. Off, and synced.
+- setAirplaneMode: disabled
+- setAirplaneMode: enabled
+- runFlow: ../subflows/airplane_off.yaml
+- takeScreenshot: TC071_${DEV}_${RUN_DATE}_02_synced

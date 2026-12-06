@@ -1,0 +1,50 @@
+# TC070 step 1, part 1: airplane mode on, + New: Title "Kill Test", Servings 2, Water
+# 1 cup, step "Boil.", then scrolls Save recipe into view and stops (it doesn't tap it).
+# The runner then reads the button's position from the screen and runs, in one adb shell
+# command, "input tap X Y && am force-stop host.exp.exponent": Expo Go is killed the
+# moment Save is tapped. Part 2 is tc070_kill_check.yaml. Env (runner): none.
+appId: host.exp.exponent
+name: TC070 Kill during save, prepare
+tags:
+  - tc070
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- runFlow: subflows/recipe_new.yaml
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Title
+      VALUE: Kill Test
+- runFlow:
+    file: subflows/recipe_field.yaml
+    env:
+      LABEL: Servings
+      VALUE: "2"
+- runFlow:
+    file: subflows/recipe_ingredient.yaml
+    env:
+      N: 1
+      NAME: Water
+      QTY: "1"
+      UNIT: cup
+- runFlow:
+    file: subflows/recipe_step.yaml
+    env:
+      N: 1
+      TEXT: Boil.
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Save recipe"
+    centerElement: true
+    timeout: 60000
+- assertVisible:
+    id: "submit-button"
+    text: "Save recipe"
+    enabled: true

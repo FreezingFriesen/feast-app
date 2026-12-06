@@ -1,0 +1,94 @@
+# TC054 (A3 revision): the grocery list offline. Airplane mode on. Grocery tab, week A
+# (Dec 7 to 13). Tick Garlic. + Add item "Offline batteries". Airplane mode off and
+# "Everything is synced.". Check marks and added items stay on this phone by design (N-10):
+# the runner's verify read afterwards shows the server's recipe and meal plan counts only
+# changed by syncs, and firestore.rules has no grocery path. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC054 Grocery list offline
+tags:
+  - tc054
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- extendedWaitUntil:
+    visible: "All-purpose flour, .*"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Garlic, 3 pieces"
+      checked: false
+    timeout: 20000
+- tapOn:
+    id: "grocery-row-button"
+    text: "Garlic, 3 pieces"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Garlic, 3 pieces"
+      checked: true
+    timeout: 20000
+- takeScreenshot: TC054_${DEV}_${RUN_DATE}_01_garlic_ticked_offline
+- scrollUntilVisible:
+    element:
+      text: "Add an item to this week's list"
+    timeout: 20000
+- tapOn: "Add an item to this week's list"
+- extendedWaitUntil:
+    visible: "Add an item"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "Item"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Item"
+    index: 1
+- inputText: Offline batteries
+- runFlow: subflows/keyboard_off.yaml
+- tapOn:
+    id: "submit-button"
+    text: "Add to list"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Offline batteries"
+      below:
+        text: "Added by you"
+    centerElement: true
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Close the add item form"
+    timeout: 20000
+- tapOn: "Close the add item form"
+- takeScreenshot: TC054_${DEV}_${RUN_DATE}_02_item_added_offline
+
+# Back online. The list is unchanged after the sync.
+- runFlow: subflows/airplane_off.yaml
+- runFlow:
+    file: subflows/grocery_week.yaml
+    env:
+      WEEKS: "1"
+      RANGE: "Dec 7 – 13"
+- scrollUntilVisible:
+    element:
+      id: "grocery-row-button"
+      text: "Offline batteries"
+    timeout: 20000
+- assertVisible:
+    id: "grocery-row-button"
+    text: "Garlic, 3 pieces"
+    checked: true
+- takeScreenshot: TC054_${DEV}_${RUN_DATE}_03_after_sync

@@ -1,0 +1,13 @@
+# Turns airplane mode on (Wi-Fi and mobile data off), then checks the app noticed: the
+# Account page's sync card shows "Offline". Metro still reaches the phone through adb
+# reverse, which doesn't use the network. Ends on the Account page.
+appId: host.exp.exponent
+---
+- setAirplaneMode: enabled
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Offline"
+    timeout: 60000

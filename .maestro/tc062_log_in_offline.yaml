@@ -1,0 +1,89 @@
+# TC062, offline step (last in S6). Online, "Everything is synced.", then Log out: the
+# prompt has nothing waiting ("Log out?"). Airplane mode on. The welcome screen says
+# "You're offline. Signing up or logging in needs a connection.", and Log in says "You're
+# offline. Connect to the internet to log in." with the Log in button disabled. Then
+# airplane mode off, log in to main, and everything restores from the server.
+# Env (runner): MAIN_EMAIL, MAIN_PASSWORD, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC062 Log in offline
+tags:
+  - tc062
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/wait_synced.yaml
+
+# Log out with nothing waiting.
+- scrollUntilVisible:
+    element:
+      id: "submit-button"
+      text: "Log out"
+    timeout: 10000
+- tapOn:
+    id: "submit-button"
+    text: "Log out"
+- extendedWaitUntil:
+    visible: "Log out\\?"
+    timeout: 30000
+- assertVisible: "Recipes and meal plans will be removed from this phone\\."
+- assertNotVisible: ".*unsynced changes.*"
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_03_log_out_prompt
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "Sign up with email"
+    timeout: 30000
+
+# Offline: the welcome screen, then Log in.
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "You're offline\\. Signing up or logging in needs a connection\\."
+    timeout: 60000
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_04_welcome_offline
+- tapOn:
+    id: "log-in-link"
+- extendedWaitUntil:
+    visible: "You're offline\\. Connect to the internet to log in\\."
+    timeout: 30000
+- assertVisible:
+    id: "submit-button"
+    text: "Log in"
+    enabled: false
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_05_log_in_offline
+- tapOn:
+    id: "app-header-back-button"
+
+# Online again: log in to main, and the data restores.
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "You're offline\\. Signing up or logging in needs a connection\\."
+    timeout: 90000
+- runFlow:
+    file: subflows/sign_in.yaml
+    env:
+      EMAIL: ${MAIN_EMAIL}
+      PASSWORD: ${MAIN_PASSWORD}
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+- runFlow: subflows/wait_synced.yaml
+# The list sorts by the last edit, so after TC071 Toggle Test (edit 20) is first and
+# Chicken Stir Fry (edit 1) is the last row. Both must be back.
+- tapOn: ".*, Recipes"
+- extendedWaitUntil:
+    visible: "Filters.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Toggle Test.*"
+    timeout: 30000
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_06_restored_after_log_in
+- scrollUntilVisible:
+    element:
+      text: "Chicken Stir Fry.*"
+    timeout: 60000
+- takeScreenshot: TC062_${DEV}_${RUN_DATE}_07_restored_last_row

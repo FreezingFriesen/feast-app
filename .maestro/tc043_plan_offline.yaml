@@ -1,0 +1,95 @@
+# TC043: plan offline. Airplane mode on. This week, Thursday Dec 3: Oatmeal at Breakfast,
+# Pancakes at Lunch, Tomato Soup at Dinner. Move Pancakes to Friday Dec 4 Lunch. Remove
+# Tomato Soup. Then airplane mode off and "Everything is synced.". The runner then reads
+# the server copy (verify --entry 2026-12-03:breakfast, 2026-12-04:lunch,
+# 2026-12-03:dinner): Oatmeal on Thursday breakfast, Pancakes on Friday lunch, Tomato
+# Soup's entry with deletedAt set, no duplicates. Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC043 Plan offline
+tags:
+  - tc043
+  - high
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: "Thu, Dec 3"
+      SLOT: Breakfast
+      RECIPE: Oatmeal
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: "Thu, Dec 3"
+      SLOT: Lunch
+      RECIPE: Pancakes
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: "Thu, Dec 3"
+      SLOT: Dinner
+      RECIPE: Tomato Soup
+- takeScreenshot: TC043_${DEV}_${RUN_DATE}_01_thursday_offline
+
+# Move Pancakes to Friday lunch.
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Pancakes, 4 servings\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "Thu, Dec 3 · Lunch"
+- tapOn:
+    id: "week-strip-day-button"
+    text: "Fri, Dec 4"
+- assertVisible: "Fri, Dec 4 · Lunch"
+- tapOn:
+    id: "submit-button"
+    text: "Save changes"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+
+# Remove Tomato Soup.
+- scrollUntilVisible:
+    element:
+      text: 'Tomato Soup, 4 servings\. Edit'
+    timeout: 20000
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Tomato Soup, 4 servings\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "Thu, Dec 3 · Dinner"
+- tapOn: "Remove from plan"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Thu, Dec 3"
+- assertVisible: 'Oatmeal, 1 serving\. Edit'
+- assertNotVisible: 'Pancakes, .*\. Edit'
+- assertNotVisible: 'Tomato Soup, .*\. Edit'
+- takeScreenshot: TC043_${DEV}_${RUN_DATE}_02_thursday_after
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: "Fri, Dec 4"
+- assertVisible:
+    text: 'Pancakes, 4 servings\. Edit'
+    below:
+      text: "Lunch"
+- takeScreenshot: TC043_${DEV}_${RUN_DATE}_03_friday_after
+
+# Back online.
+- runFlow: subflows/airplane_off.yaml
+- takeScreenshot: TC043_${DEV}_${RUN_DATE}_04_synced
