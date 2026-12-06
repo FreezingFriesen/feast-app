@@ -38,7 +38,11 @@ a screenshot of a screen that shows a real email address.
 Values a flow can need: `MAIN_EMAIL`, `MAIN_PASSWORD` (the main test account),
 `U1_EMAIL`, `U1_PASSWORD`, `U2_EMAIL`, `U2_PASSWORD`, `U3_EMAIL`, `PW7`, `PW129` (TC061)
 and `EMAIL`, `PASSWORD`, `USERNAME`, `CONFIRM` (account setup, and TC065). `DONE` is the
-number of TC071 edits already saved, for `continuations/tc071_resume.yaml`. Every flow also takes
+number of TC071 edits already saved, for `continuations/tc071_resume.yaml`. The two device
+flows take plain test values, not secrets: `FROM`, `TO` (the titles in TC068's edit),
+`EXPECT`, `NOT1`, `NOT2`, `STEP` (what TC068's reconnect checks), and `DAY`, `EXPECT`,
+`SERVINGS`, `SYNC`, `AIRPLANE_AFTER`, `STEP`, `VARIANT` (TC069). `setup/sign_in_account.yaml`
+takes `EMAIL`, `PASSWORD` and `SHOT` (its screenshot name). Every flow also takes
 `DEV` (the emulator letter, A or B) and `RUN_DATE` (YYYY-MM-DD), which name the
 screenshots.
 
@@ -64,7 +68,7 @@ For evidence, add `--format JUNIT --output <run>/report.xml --test-output-dir <r
 `<run>/debug/<flow name>/takeScreenshot/`.
 
 ## Order and state
-The flows build on each other's data, so run the groups in this order, on one emulator.
+The flows build on each other's data, so run the groups in this order.
 Log out removes the phone's recipes, meal plans, grocery check marks and added items, so
 the groups that share the main account run without logging out.
 
@@ -78,6 +82,9 @@ the groups that share the main account run without logging out.
 | S6 Offline | main | `tc031`, `tc043`, `tc054`, `tc070_kill_prepare` and `tc070_kill_check`, `setup/s6_toggle_recipe`, `tc071`, `tc062_log_in_offline` |
 | S7 Display | typical | `setup/sign_out_current` (main), `setup/sign_up_account` (typical), the seed script (runner), `setup/sync_now`, `tc026`, `tc029`, `tc032` |
 | S8 Delete | throwaway | `setup/sign_up_account` (throwaway, username a3delete), `setup/s8_delete_recipes`, the verify script with `--uid-file` (runner), `tc065`, the verify script again |
+| S9 Two devices | main, on both emulators | `tc075_fresh_install_smoke` on B, `setup/sign_in_account` on A and on B, then TC068 and TC069 in the order under "S9" below, with the verify script before and after each |
+
+S1 to S8 run on Feast_A. S9 adds Feast_B and switches between the two with `--device`.
 
 The dates in the S4 and S5 flows are fixed to the A3 run (this week is Mon Nov 30 to Sun
 Dec 6, 2026). On another week, change the day labels and week ranges first.
@@ -204,6 +211,32 @@ The seed script writes 50 numbered recipes, one week of meals and three fixtures
   remembers the account's user ID before the deletion, so the read after it can still
   check the account's documents: account not found, profile absent, 0 recipes, 0 meal plan
   entries, username free.
+
+### S9 (two devices, main account)
+Both emulators are signed in to main and show "Everything is synced." before each case.
+- TC068, last edit wins:
+  1. `tc068_offline_title_edit` on A (FROM Toggle Test, TO Conflict Title A), offline.
+  2. The same on B at least 60 seconds later (TO Conflict Title B).
+  3. `tc068_reconnect` on A (EXPECT Conflict Title A), then on B (EXPECT Conflict Title B),
+     then on A again (EXPECT Conflict Title B). NOT1 and NOT2 are the titles that must not
+     appear anywhere in the list.
+  4. The verify script with `--recipe-title`: one document, titled Conflict Title B, with
+     the ID Toggle Test had.
+- TC069 (revised), deletes stay deleted. The app has no recipe delete screen, so a
+  planned meal removal (also a soft delete) stands in for the deleted recipe. Tomato Soup
+  goes in the Dinner slot of Sat, Dec 5 (variant 1) or Sun, Dec 6 (variant 2), both empty
+  before.
+  1. `tc069_plan_meal` on A.
+  2. `tc069_check_meal` on B (EXPECT present, SYNC yes, AIRPLANE_AFTER on).
+  3. `tc069_remove_meal` on A.
+  4. Variant 1: `tc069_check_meal` on B offline (EXPECT present, SYNC no: the stale copy),
+     then online (EXPECT absent, SYNC yes).
+  5. Variant 2: `tc069_offline_servings` on B (4 to 5 servings, offline, after the
+     removal), `tc069_pending_check` on B ("1 change will sync when you're back online."),
+     then `tc069_check_meal` on B (EXPECT absent, SYNC yes).
+  6. `tc069_check_meal` on A (EXPECT absent, SYNC yes).
+  7. The verify script with `--entry <date>:dinner`: no live entry, and the Tomato Soup
+     entry is deleted with A's removal time and 4 servings.
 
 ## Writing flows
 - Text selectors are regular expressions that must match the whole text, ignoring case.

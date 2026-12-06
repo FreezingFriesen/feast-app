@@ -1,0 +1,44 @@
+# TC069 (revised), Feast_A removes the planned meal: DAY's Dinner card "Tomato Soup,
+# 4 servings. Edit", Edit meal ("<DAY> · Dinner"), "Remove from plan" (a soft delete: the
+# entry gets deletedAt), the slot is empty, then Sync now uploads the removal.
+# Env (runner): DAY, VARIANT, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC069 Remove the meal
+tags:
+  - tc069
+  - twodevice
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: ${DAY}
+- scrollUntilVisible:
+    element:
+      text: 'Tomato Soup, 4 servings\. Edit'
+      below:
+        text: "Dinner"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Tomato Soup, 4 servings\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "${DAY} · Dinner"
+- tapOn: "Remove from plan"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Add a recipe to Dinner"
+    timeout: 20000
+- assertNotVisible: 'Tomato Soup, .*\. Edit'
+- takeScreenshot: TC069_${DEV}_${RUN_DATE}_v${VARIANT}_03_removed
+- runFlow: subflows/wait_synced.yaml

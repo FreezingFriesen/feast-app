@@ -1,0 +1,52 @@
+# TC068, one device's part: airplane mode on, then the recipe titled FROM is renamed TO and
+# saved on this phone only. Run on Feast_A (TO "Conflict Title A"), then on Feast_B at
+# least 60 s later (TO "Conflict Title B"), both signed in to main and synced first
+# (setup/sign_in_account.yaml). Ends offline. The save times come from the run logs.
+# Then tc068_reconnect.yaml on A, then on B, then on A again.
+# Env (runner): FROM, TO, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC068 Offline title edit
+tags:
+  - tc068
+  - twodevice
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_on.yaml
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Edit ${FROM}"
+    centerElement: true
+    timeout: 60000
+- tapOn: "Edit ${FROM}"
+- extendedWaitUntil:
+    visible: "Edit Recipe"
+    timeout: 15000
+- tapOn:
+    text: "Title"
+    index: 1
+- eraseText: 100
+- inputText: ${TO}
+- runFlow: subflows/keyboard_off.yaml
+- assertVisible: ${TO}
+- runFlow: subflows/recipe_save.yaml
+- extendedWaitUntil:
+    notVisible: "Edit Recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- assertVisible: "${TO}, 2 servings · 1 ingredients.*"
+- assertNotVisible: "${FROM}, .*"
+- takeScreenshot: TC068_${DEV}_${RUN_DATE}_01_offline_edit

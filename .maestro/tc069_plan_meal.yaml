@@ -1,0 +1,24 @@
+# TC069 (revised: deletes stay deleted, tested with a planned meal because the app has no
+# recipe delete screen). Step 1 on Feast_A: plan Tomato Soup (the case's "Old Soup") in
+# DAY's Dinner slot, then Sync now.
+# Variant 1 uses Sat, Dec 5 and variant 2 Sun, Dec 6 (both slots empty before).
+# Env (runner): DAY, VARIANT, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC069 Plan the meal
+tags:
+  - tc069
+  - twodevice
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_add.yaml
+    env:
+      DAY: ${DAY}
+      SLOT: Dinner
+      RECIPE: Tomato Soup
+- takeScreenshot: TC069_${DEV}_${RUN_DATE}_v${VARIANT}_01_planned
+- runFlow: subflows/wait_synced.yaml

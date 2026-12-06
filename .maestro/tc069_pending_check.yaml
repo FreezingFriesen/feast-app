@@ -1,0 +1,25 @@
+# TC069 (revised), variant 2 on Feast_B, after tc069_offline_servings.yaml and before it
+# reconnects: the Account page shows "Offline" and exactly one change waiting (B's servings
+# edit, newer than Feast_A's removal), so the reconnect really sends a newer edit against
+# the deleted entry. Env (runner): VARIANT, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC069 Stale edit is waiting
+tags:
+  - tc069
+  - twodevice
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Offline"
+- scrollUntilVisible:
+    element:
+      text: "1 change will sync when you're back online\\."
+    timeout: 20000
+- takeScreenshot: TC069_${DEV}_${RUN_DATE}_v${VARIANT}_04b_edit_waiting

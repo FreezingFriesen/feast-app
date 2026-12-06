@@ -1,0 +1,23 @@
+# Setup, not a test case: signs in to an existing A3 account and waits until everything is
+# downloaded ("Everything is synced."). If someone is signed in, it syncs and logs them out
+# first (log out wipes the phone's copy, which is already on the server).
+# Env: EMAIL, PASSWORD (from the runner), SHOT (screenshot name).
+appId: host.exp.exponent
+name: Setup - sign in to an A3 account
+tags:
+  - setup
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    when:
+      visible: ".*, Account"
+    commands:
+      - runFlow: ../subflows/wait_synced.yaml
+      - runFlow: ../subflows/sign_out.yaml
+- assertVisible: "Sign up with email"
+- runFlow: ../subflows/sign_in.yaml
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+- runFlow: ../subflows/wait_synced.yaml
+- takeScreenshot: ${SHOT}

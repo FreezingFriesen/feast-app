@@ -1,0 +1,57 @@
+# TC069 (revised), a check on one device: with SYNC "yes", airplane mode off (a no-op if
+# already off), the app sees the connection, Sync now and "Everything is synced." first;
+# with SYNC "no" it stays as it is (offline). Then DAY's Dinner slot in the planner holds
+# Tomato Soup (EXPECT "present", SERVINGS servings) or nothing (EXPECT "absent": no Tomato
+# Soup card, "Add a recipe to Dinner" under Dinner). With AIRPLANE_AFTER "on", airplane
+# mode goes on at the end ("Offline" on the Account page).
+# Env (runner, all required): DAY, EXPECT, SERVINGS, SYNC, AIRPLANE_AFTER, STEP, VARIANT,
+# DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC069 Check the planned meal
+tags:
+  - tc069
+  - twodevice
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow:
+    when:
+      true: ${SYNC == 'yes'}
+    commands:
+      - runFlow: subflows/airplane_off.yaml
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: ${DAY}
+- runFlow:
+    when:
+      true: ${EXPECT == 'present'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: 'Tomato Soup, ${SERVINGS} servings\. Edit'
+            below:
+              text: "Dinner"
+          timeout: 20000
+- runFlow:
+    when:
+      true: ${EXPECT == 'absent'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Add a recipe to Dinner"
+          timeout: 20000
+      - assertVisible:
+          text: "Add a recipe to Dinner"
+          below:
+            text: "Dinner"
+      - assertNotVisible: 'Tomato Soup, .*\. Edit'
+- takeScreenshot: TC069_${DEV}_${RUN_DATE}_v${VARIANT}_${STEP}
+- runFlow:
+    when:
+      true: ${AIRPLANE_AFTER == 'on'}
+    commands:
+      - runFlow: subflows/airplane_on.yaml

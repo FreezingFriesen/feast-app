@@ -1,0 +1,38 @@
+# TC068, reconnecting one device: airplane mode off (a no-op if it is already off), the app
+# sees the connection, Sync now, "Everything is synced.". Then the recipe list from the top:
+# EXPECT is the first row (the edited recipe is the newest), and scrolling the whole list
+# down to its last row (Chicken Stir Fry) shows neither NOT1 nor NOT2 anywhere.
+# Order: A (EXPECT its own title), then B (EXPECT B's title), then A again (EXPECT B's
+# title, because B's edit is newer and the newest edit wins).
+# Env (runner): EXPECT, NOT1, NOT2, STEP (screenshot name part), DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC068 Reconnect and check the title
+tags:
+  - tc068
+  - twodevice
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- runFlow: subflows/airplane_off.yaml
+- takeScreenshot: TC068_${DEV}_${RUN_DATE}_${STEP}_synced
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- assertVisible: "${EXPECT}, 2 servings · 1 ingredients.*"
+- assertNotVisible: "${NOT1}, .*"
+- assertNotVisible: "${NOT2}, .*"
+- takeScreenshot: TC068_${DEV}_${RUN_DATE}_${STEP}_list_top
+- repeat:
+    times: 12
+    while:
+      notVisible: "Chicken Stir Fry.*"
+    commands:
+      - scroll
+      - assertNotVisible: "${NOT1}, .*"
+      - assertNotVisible: "${NOT2}, .*"
+- assertVisible: "Chicken Stir Fry.*"

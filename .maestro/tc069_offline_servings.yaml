@@ -1,0 +1,55 @@
+# TC069 (revised), variant 2 on Feast_B while offline, after Feast_A removed the meal: B's
+# stale copy of DAY's Dinner meal is changed from 4 to 5 servings (More servings, Save
+# changes). This edit is newer than A's removal, so it tests that a delete still wins.
+# Env (runner): DAY, VARIANT, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC069 Change the stale meal offline
+tags:
+  - tc069
+  - twodevice
+  - offline
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- assertVisible: "Offline"
+- runFlow: subflows/planner_open.yaml
+- runFlow:
+    file: subflows/planner_day.yaml
+    env:
+      DAY: ${DAY}
+- scrollUntilVisible:
+    element:
+      text: 'Tomato Soup, 4 servings\. Edit'
+      below:
+        text: "Dinner"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: "day-slot-entry-button"
+    text: 'Tomato Soup, 4 servings\. Edit'
+- extendedWaitUntil:
+    visible: "Remove from plan"
+    timeout: 15000
+- assertVisible: "${DAY} · Dinner"
+- assertVisible: "4 servings"
+- tapOn: "More servings"
+- assertVisible: "5 servings"
+- tapOn:
+    id: "submit-button"
+    text: "Save changes"
+- extendedWaitUntil:
+    notVisible: "Remove from plan"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: 'Tomato Soup, 5 servings\. Edit'
+      below:
+        text: "Dinner"
+    timeout: 20000
+- takeScreenshot: TC069_${DEV}_${RUN_DATE}_v${VARIANT}_04_stale_edit_offline
