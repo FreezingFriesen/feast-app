@@ -1,0 +1,95 @@
+# TC026: the recipe detail screen shows every saved field. Typical account with the seeded
+# fixture "Test Lasagna (A3 fixture)" (src/testing/seed/buildSeedDocuments.ts): a
+# description, 6 servings, prep 30 and cook 60 minutes, Lunch and Dinner, 10 ingredients
+# (3 with notes), 4 steps, the Vegetarian tag and notes. Expected on the detail screen:
+#   the title; the subtitle "Lunch, Dinner / 1 h 30 min" (meal types and total time);
+#   the stat strip "Total time: 1 h 30 min", "Ingredients: 10", "Servings: 6";
+#   each ingredient row, in order, labelled "name, amount in words, note";
+#   the description, the 4 steps in order, the Vegetarian tag and the notes.
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC026 Detail screen shows every field
+tags:
+  - tc026
+  - high
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: 'Test Lasagna \(A3 fixture\), 6 servings · 10 ingredients.*'
+    timeout: 30000
+- tapOn: 'Test Lasagna \(A3 fixture\), 6 servings · 10 ingredients.*'
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+
+# Title, meal types and times, stats.
+- assertVisible: 'Test Lasagna \(A3 fixture\)'
+- assertVisible: "Lunch, Dinner / 1 h 30 min"
+- assertVisible: "Total time: 1 h 30 min"
+- assertVisible: "Ingredients: 10"
+- assertVisible: "Servings: 6"
+- takeScreenshot: TC026_${DEV}_${RUN_DATE}_01_title_stats
+
+# The 10 ingredient rows, in order (each found scrolling down).
+- evalScript: "${output.rows = ['Lasagna noodles, 12 pieces', 'Cottage cheese, 2 cups', 'Mozzarella, 300 grams, shredded', 'Grated parmesan, 0.5 cups', 'Spinach, 300 grams', 'Pasta sauce, 3 cups', 'Whole raw egg, 1 piece, beaten', 'Garlic, 3 pieces, minced', 'Olive oil, 1 tablespoon', 'Salt, 1 pinch']}"
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 10
+    commands:
+      - evalScript: ${output.row = output.rows[output.n]}
+      - evalScript: ${output.n = output.n + 1}
+      - scrollUntilVisible:
+          element:
+            text: ${output.row}
+          timeout: 20000
+- takeScreenshot: TC026_${DEV}_${RUN_DATE}_02_ingredients
+
+# Description, steps, diet tag, notes.
+- scrollUntilVisible:
+    element:
+      text: "Vegetarian spinach lasagna with every recipe field filled, for the A3 detail screen check\\."
+    timeout: 20000
+- assertVisible:
+    text: "Vegetarian spinach lasagna with every recipe field filled, for the A3 detail screen check\\."
+    below:
+      text: "Description"
+- scrollUntilVisible:
+    element:
+      text: 'Heat the oven to 190 C\.'
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: 'Mix the cottage cheese, egg, garlic and salt\.'
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: 'Layer sauce, noodles, cheese mixture, spinach and mozzarella three times\.'
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: 'Top with parmesan and bake for 45 minutes\.'
+    timeout: 20000
+- takeScreenshot: TC026_${DEV}_${RUN_DATE}_03_description_steps
+- scrollUntilVisible:
+    element:
+      text: "Vegetarian"
+      below:
+        text: "Diet tags"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: 'Rest for 10 minutes before cutting\.'
+      below:
+        text: "Notes"
+    timeout: 20000
+- takeScreenshot: TC026_${DEV}_${RUN_DATE}_04_tags_notes

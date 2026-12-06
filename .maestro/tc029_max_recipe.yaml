@@ -1,0 +1,71 @@
+# TC029: a 50 ingredient recipe with an amount near the cap scales and displays. Typical
+# account, seeded fixture "Max Recipe (A3 fixture)" (src/testing/seed/buildSeedDocuments.ts):
+# 1 serving, row 01 is 100000 g, row n (02 to 50) is n of the unit
+# [g, ml, cup, tbsp, tsp, piece, pinch, kg, l, oz, lb][(n - 1) % 11].
+# Worked by hand at 100 servings (x 100): row 01 is 10000000 g (shown "10000000 g", no
+# exponent), row n is n x 100 of its unit, e.g. row 02 200 ml, row 03 300 cups, row 11
+# 1100 lb, row 12 1200 g, row 50 5000 pieces. Each row is labelled "name, amount in words".
+# The list row's servings word is matched loosely (O1: the list writes "1 servings").
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC029 Max recipe scales and displays
+tags:
+  - tc029
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: 'Max Recipe \(A3 fixture\), 1 servings? · 50 ingredients.*'
+    timeout: 30000
+- tapOn: 'Max Recipe \(A3 fixture\), 1 servings? · 50 ingredients.*'
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Servings: 1"
+- assertVisible: "Ingredients: 50"
+- assertVisible: "Max row 01, 100000 grams"
+- assertVisible: "100000 g"
+- takeScreenshot: TC029_${DEV}_${RUN_DATE}_01_at_1_serving
+
+# 1 to 100 servings.
+- repeat:
+    times: 99
+    commands:
+      - tapOn: "Increase servings"
+- assertVisible: "Servings: 100"
+- assertVisible:
+    text: "Increase servings"
+    enabled: false
+- assertVisible: "Max row 01, 10000000 grams"
+- assertVisible: "10000000 g"
+- takeScreenshot: TC029_${DEV}_${RUN_DATE}_02_at_100_servings
+
+# All 50 rows, in order, each scaled.
+- evalScript: "${output.units = ['grams', 'millilitres', 'cups', 'tablespoons', 'teaspoons', 'pieces', 'pinches', 'kilograms', 'litres', 'ounces', 'pounds']}"
+- evalScript: ${output.r = 1}
+- repeat:
+    times: 50
+    commands:
+      - evalScript: "${output.label = 'Max row ' + (output.r < 10 ? '0' : '') + output.r + ', ' + (output.r == 1 ? '10000000' : String(output.r * 100)) + ' ' + output.units[(output.r - 1) % 11]}"
+      - scrollUntilVisible:
+          element:
+            text: ${output.label}
+          timeout: 20000
+      - runFlow:
+          when:
+            true: ${output.r == 25}
+          commands:
+            - takeScreenshot: TC029_${DEV}_${RUN_DATE}_03_rows_middle
+      - evalScript: ${output.r = output.r + 1}
+- assertVisible: "5000 pieces"
+- takeScreenshot: TC029_${DEV}_${RUN_DATE}_04_rows_end

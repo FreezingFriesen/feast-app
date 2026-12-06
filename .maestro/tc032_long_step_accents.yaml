@@ -1,0 +1,59 @@
+# TC032: long steps and accented text display correctly while cooking. Typical account,
+# seeded fixture "Grandma’s Jalapeño Mac & Cheese" (curly apostrophe, n with tilde,
+# ampersand) with 3 steps, the second exactly 1,000 characters, starting "Stir the sauce
+# slowly" and ending " This is the end of the 1,000 character step."
+# (src/testing/seed/buildSeedDocuments.ts, longStep). Expected: the title exactly as stored
+# in the list and on the detail screen, and the whole 1,000 character step shown (its text
+# is 1,000 characters long on screen, and its last sentence is visible above step 3).
+# Env (runner): DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC032 Long step and accented title
+tags:
+  - tc032
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Recipes"
+- scrollUntilVisible:
+    element:
+      text: "Filters.*"
+    direction: UP
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Grandma’s Jalapeño Mac & Cheese, 4 servings · 7 ingredients.*"
+    timeout: 30000
+- takeScreenshot: TC032_${DEV}_${RUN_DATE}_01_list_title
+- tapOn: "Grandma’s Jalapeño Mac & Cheese, 4 servings · 7 ingredients.*"
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 15000
+- assertVisible: "Grandma’s Jalapeño Mac & Cheese"
+- assertVisible: "Dinner / 30 min"
+- takeScreenshot: TC032_${DEV}_${RUN_DATE}_02_detail_title
+
+# Start cooking scrolls to the steps.
+- tapOn:
+    id: "submit-button"
+    text: "Start cooking"
+- extendedWaitUntil:
+    visible: 'Boil the macaroni until tender\.'
+    timeout: 10000
+- assertVisible: 'Stir the sauce slowly over low heat.* This is the end of the 1,000 character step\.'
+- copyTextFrom:
+    text: 'Stir the sauce slowly over low heat.*'
+- assertTrue: ${maestro.copiedText.length == 1000}
+- assertTrue: ${maestro.copiedText.endsWith(' This is the end of the 1,000 character step.')}
+- takeScreenshot: TC032_${DEV}_${RUN_DATE}_03_long_step_start
+- scrollUntilVisible:
+    element:
+      text: 'Serve hot\.'
+    timeout: 20000
+- assertVisible:
+    text: 'Serve hot\.'
+    below:
+      text: 'Stir the sauce slowly over low heat.*'
+- takeScreenshot: TC032_${DEV}_${RUN_DATE}_04_long_step_end
