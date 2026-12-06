@@ -15,6 +15,12 @@ tags:
   - tc072
   - twodevice
 ---
+# A cold start, so the list is at the top and sorted by Newest (filter choices are never
+# stored).
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
 - tapOn: ".*, Recipes"
 - extendedWaitUntil:
     visible: "Filters, closed"
@@ -44,10 +50,11 @@ tags:
     text: "Creamy Casserole 0088, .*"
     index: 1
 - takeScreenshot: TC072_${DEV}_${RUN_DATE}_06_az_first
+# Maestro's default scroll speed: at speed 100 a swipe opened a recipe instead of scrolling
+# (R106, Dec 6), while a 100 ms adb flick scrolled the list normally.
 - scrollUntilVisible:
     element: 'Test Lasagna \(A3 fixture\), .*'
     direction: DOWN
-    speed: 100
     timeout: 1200000
 - scroll
 - assertVisible:
