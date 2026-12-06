@@ -1,0 +1,28 @@
+# Diagnostic for defect D-010, not a test case (the suite's config only runs top-level
+# flows). From the tabs: Sync now, Log out, then Log in to another A3 account on the SAME
+# app run (no restart in between), which left the Log in screen up in 3 of 5 tries on
+# Dec 5 and 6. It waits up to 60 s for the tabs and records the screen either way
+# (optional wait), so the runner can check the stuck state from outside. Ends on whatever
+# screen the app shows. The runner then sends the app to the background and back (the
+# 30-day session check runs again on return; the profile read doesn't), to tell the two
+# possible causes apart.
+# Env (runner): EMAIL, PASSWORD (the account to log in to). Also DEV and RUN_DATE.
+appId: host.exp.exponent
+name: D-010 diagnostic, log in again on the same app run
+tags:
+  - diagnostic
+---
+- runFlow: ../subflows/launch.yaml
+- assertVisible: ".*, Account"
+- runFlow: ../subflows/wait_synced.yaml
+- runFlow: ../subflows/sign_out.yaml
+- runFlow:
+    file: ../subflows/sign_in.yaml
+    env:
+      EMAIL: ${EMAIL}
+      PASSWORD: ${PASSWORD}
+- extendedWaitUntil:
+    visible: ".*, Recipes"
+    timeout: 60000
+    optional: true
+- takeScreenshot: D010_${DEV}_${RUN_DATE}_after_log_in
