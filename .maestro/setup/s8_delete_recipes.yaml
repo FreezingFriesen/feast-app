@@ -1,0 +1,19 @@
+# Setup for TC065, not a test case: the throwaway (delete) account gets two recipes, saved
+# and synced, so it has documents in Firestore to delete. The runner then reads the server
+# copy (verify --uid-file ... --username a3delete): 2 live recipes, the profile and the
+# username present. Env: none.
+appId: host.exp.exponent
+name: Setup S8 recipes for the account to delete
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- evalScript: "${output.recipe = { title: 'Delete Test One', servings: '2', mealTypes: [], step: 'Boil.', rows: [['Water', '1', 'cup']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- evalScript: "${output.recipe = { title: 'Delete Test Two', servings: '2', mealTypes: [], step: 'Boil.', rows: [['Water', '2', 'cup']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- runFlow: ../subflows/wait_synced.yaml
+- takeScreenshot: TC065_${DEV}_${RUN_DATE}_00_synced_before_delete

@@ -1,0 +1,84 @@
+# TC065: deleting an account removes its cloud data. Throwaway account (a3delete) with two
+# synced recipes (setup/s8_delete_recipes.yaml).
+# 1. Account Details, "Delete account…", the password (re-authentication), the list of what
+#    will be deleted, the username typed, "Delete my account". The welcome screen then says
+#    "Your account has been deleted." (the phone is wiped as part of the deletion, which the
+#    app reports as "couldn't clear this phone" if it fails).
+# 2. Logging in again with the same email and password fails with "That email and password
+#    don't match. Check them and try again." The runner then reads the server
+#    (verify --uid-file ... --username a3delete): account not found, profile absent, no
+#    recipes or meal plan entries, and the username free.
+# Env (runner): EMAIL, PASSWORD, DEV, RUN_DATE.
+appId: host.exp.exponent
+name: TC065 Delete account
+tags:
+  - tc065
+  - medium
+---
+- runFlow:
+    file: subflows/smoke.yaml
+    env:
+      START: tabs
+- tapOn: ".*, Account"
+- extendedWaitUntil:
+    visible: "My Account"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Account Details"
+    direction: UP
+    timeout: 15000
+- tapOn: "Account Details"
+- scrollUntilVisible:
+    element:
+      text: "Delete account…"
+    timeout: 20000
+- tapOn: "Delete account…"
+- extendedWaitUntil:
+    visible: "Deleting your account is permanent\\. First, enter your password to confirm it's you\\."
+    timeout: 15000
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: ${PASSWORD}
+- runFlow: subflows/keyboard_off.yaml
+- tapOn:
+    id: "submit-button"
+    text: "Continue"
+- extendedWaitUntil:
+    visible: "This will permanently delete:"
+    timeout: 30000
+- assertVisible: "• Your username, a3delete\\. Someone else will be able to use it\\."
+- assertVisible: "• Recipes and meal plans saved to your account"
+- assertVisible: "• Everything Feast has saved on this phone"
+- assertVisible:
+    id: "submit-button"
+    text: "Delete my account"
+    enabled: false
+- tapOn:
+    text: 'Type your username \(a3delete\) to confirm'
+    index: 1
+- inputText: "a3delete"
+- runFlow: subflows/keyboard_off.yaml
+- assertVisible:
+    id: "submit-button"
+    text: "Delete my account"
+    enabled: true
+- takeScreenshot: TC065_${DEV}_${RUN_DATE}_01_confirm_delete
+- tapOn:
+    id: "submit-button"
+    text: "Delete my account"
+- extendedWaitUntil:
+    visible: "Your account has been deleted\\."
+    timeout: 90000
+- assertVisible: "Sign up with email"
+- assertNotVisible: ".*couldn't clear this phone.*"
+- takeScreenshot: TC065_${DEV}_${RUN_DATE}_02_deleted
+
+# 2. Log in again with the same details.
+- runFlow: subflows/sign_in.yaml
+- extendedWaitUntil:
+    visible: "That email and password don't match\\. Check them and try again\\."
+    timeout: 30000
+- assertNotVisible: ".*, Recipes"
+- takeScreenshot: TC065_${DEV}_${RUN_DATE}_03_log_in_fails
