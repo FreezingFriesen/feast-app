@@ -1,0 +1,16 @@
+# TC077 regression only: a 20th recipe for TC071 in place of Fifty Rows. TC021, which makes
+# Fifty Rows, isn't in the regression (it is a Medium case and typing its 50 rows and 50
+# steps took 97 minutes on Dec 5). Created online, then synced, so TC071's edits are edits,
+# not new recipes. Env: none.
+appId: host.exp.exponent
+name: Setup TC077 Regress Extra recipe
+tags:
+  - setup
+---
+- runFlow:
+    file: ../subflows/smoke.yaml
+    env:
+      START: tabs
+- evalScript: "${output.recipe = { title: 'Regress Extra', servings: '2', mealTypes: [], step: 'Boil.', rows: [['Water', '1', 'cup']] }}"
+- runFlow: ../subflows/recipe_create.yaml
+- runFlow: ../subflows/wait_synced.yaml

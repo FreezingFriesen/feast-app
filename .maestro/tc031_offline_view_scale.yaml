@@ -8,7 +8,8 @@
 #     1.25 cups, 2.5 pieces; back to 4 = 2 cups.
 # Everything works as online, with no spinner waiting for the network. Ends offline (the
 # next S6 cases start offline). The list sorts newest first and keeps its scroll position,
-# so after Chicken Stir Fry (the oldest, last) it searches up. Env (runner): DEV, RUN_DATE.
+# so after Chicken Stir Fry (the oldest, last) it searches up. The last row and the last step sit at
+# the end of their scroll range, so those scrolls don't centre (Maestro can't move them). Env (runner): DEV, RUN_DATE.
 appId: host.exp.exponent
 name: TC031 View and scale offline
 tags:
@@ -27,7 +28,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Chicken Stir Fry, 6 servings · 3 ingredients.*"
-    centerElement: true
     timeout: 30000
 - tapOn: "Chicken Stir Fry, 6 servings · 3 ingredients.*"
 - extendedWaitUntil:
@@ -48,7 +48,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: 'Serve with rice\.'
-    centerElement: true
     timeout: 20000
 - tapOn:
     id: "app-header-back-button"
@@ -76,7 +75,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: 'Mix\.'
-    centerElement: true
     timeout: 20000
 - tapOn:
     id: "app-header-back-button"
@@ -104,7 +102,6 @@ tags:
 - scrollUntilVisible:
     element:
       text: 'Cook\.'
-    centerElement: true
     timeout: 20000
 - tapOn:
     id: "app-header-back-button"

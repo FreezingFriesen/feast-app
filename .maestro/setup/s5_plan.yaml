@@ -14,10 +14,14 @@ tags:
       START: tabs
 - runFlow: ../subflows/planner_open.yaml
 - tapOn: "Next week"
+# Week A is showing (any day of it can be the selected one: the planner keeps the weekday
+# of today, Sat Dec 5 when this was first run, Sun Dec 6 in the regression).
 - assertVisible:
     id: "week-strip-day-button"
-    text: "Sat, Dec 12"
-    selected: true
+    text: "Mon, Dec 7"
+- assertVisible:
+    id: "week-strip-day-button"
+    text: "Sun, Dec 13"
 - runFlow:
     file: ../subflows/planner_add.yaml
     env:

@@ -93,6 +93,21 @@ the groups that share the main account run without logging out.
 
 S1 to S8 run on Feast_A. S9 adds Feast_B and switches between the two with `--device`.
 
+**TC077 regression** (Feast_A, a new `regress` account): `tc075_fresh_install_smoke`
+(sign up), `setup/sign_out_current`, `tc062_log_in_online`, then every flow tagged `high`
+in the S2 to S7 order above, with their setup flows, plus `tc030` and `tc040`, whose data
+later flows use. Differences from the first run:
+- `tc061`, `tc063` and the `twodevice` flows (TC068, TC069, TC072) aren't run again.
+  `tc061`'s accepted values sign up new accounts (the names are taken now), `tc063` needs
+  root and Feast_B's clock moved, and the others need both emulators.
+- `tc021` (Medium) isn't run, so there is no Fifty Rows recipe.
+  `setup/regress_extra_recipe` makes "Regress Extra" instead, and `tc071` gets the 20
+  titles with `-e TITLES=...` (comma separated, in edit order).
+- `tc022` runs before `tc024`, so its last check accepts Chicken Stir Fry with 4 or 6
+  servings.
+- `tc026` runs on the regress account after the seed script adds the fixtures to it
+  (`--recipes 1 --fixtures`).
+
 The dates in the S4 and S5 flows are fixed to the A3 run (this week is Mon Nov 30 to Sun
 Dec 6, 2026). On another week, change the day labels and week ranges first.
 

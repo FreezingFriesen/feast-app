@@ -188,5 +188,7 @@ tags:
     visible: "Injection Test"
     timeout: 30000
 - assertVisible: "Chicken Stir Fry"
-- assertVisible: "6 servings · 3 ingredients"
+# Chicken Stir Fry's row as TC019 saved it (4 servings) or as TC024 edited it (6 servings):
+# TC024 ran before this case on Dec 5, and after it in the TC077 regression.
+- assertVisible: "[46] servings · 3 ingredients"
 - takeScreenshot: TC022_${DEV}_${RUN_DATE}_06_list_after_restart
