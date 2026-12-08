@@ -28,6 +28,7 @@
       "output": "single",
       "favicon": "./assets/brand/favicon.png"
     },
+    
     "plugins": [
       "expo-router",
       [
